@@ -33,57 +33,64 @@ const { title = 'Miss Wapas — Blanquería & Descanso | Envíos a Todo el País
       html, body {
         overflow-x: hidden;
       }
-      /* Barra de navegación principal: SIEMPRE en una sola fila en todos los dispositivos */
+      /* Barra de navegación principal: SIEMPRE en una sola fila y fondo oscuro en todos los dispositivos */
       .primary-header-inner:before {
         display: none !important;
       }
-      .primary-header-inner {
+      .header .primary-header-inner {
+        background-color: #141414 !important;
+        border: none !important;
+        border-radius: 6px !important;
         display: flex !important;
         flex-wrap: nowrap !important;
         align-items: center !important;
         justify-content: space-between !important;
         gap: 12px !important;
-        padding-right: 0 !important;
-        padding-left: clamp(12px, 2vw, 24px) !important;
+        padding: 0 0 0 clamp(12px, 2vw, 24px) !important;
         overflow: hidden !important;
       }
-      .primary-header-inner .mobile-logo {
+      .header .primary-header-inner .mobile-logo {
         display: none !important;
       }
-      .primary-header-inner .header-menu-wrap {
+      .header .primary-header-inner .header-menu-wrap {
         flex: 1 1 auto !important;
         min-width: 0 !important;
         overflow-x: auto !important;
         scrollbar-width: none !important;
         -ms-overflow-style: none !important;
       }
-      .primary-header-inner .header-menu-wrap::-webkit-scrollbar {
+      .header .primary-header-inner .header-menu-wrap::-webkit-scrollbar {
         display: none !important;
       }
-      .primary-header-inner .mobile-menu-items {
+      .header .primary-header-inner .mobile-menu-items {
         display: block !important;
       }
-      .primary-header-inner .mobile-menu-items ul {
+      .header .primary-header-inner .mobile-menu-items ul {
         display: flex !important;
         flex-wrap: nowrap !important;
         align-items: center !important;
-        gap: clamp(12px, 1.6vw, 28px) !important;
+        gap: clamp(14px, 1.6vw, 28px) !important;
         margin: 0 !important;
         padding: 0 !important;
         width: max-content !important;
       }
-      .primary-header-inner .mobile-menu-items ul li {
+      .header .primary-header-inner .mobile-menu-items ul li {
         margin: 0 !important;
         flex: 0 0 auto !important;
         white-space: nowrap !important;
       }
-      .primary-header-inner .mobile-menu-items ul li a {
+      .header .primary-header-inner .mobile-menu-items ul li a {
+        color: #ffffff !important;
         white-space: nowrap !important;
         font-size: clamp(12px, 1vw, 14px) !important;
         padding: 15px 0 !important;
         display: inline-block !important;
       }
-      .primary-header-inner .header-right-wrap {
+      .header .primary-header-inner .mobile-menu-items ul li.active a,
+      .header .primary-header-inner .mobile-menu-items ul li a:hover {
+        color: #FF85B3 !important;
+      }
+      .header .primary-header-inner .header-right-wrap {
         flex: 0 0 auto !important;
         background-color: var(--rr-color-theme-primary) !important;
         padding: 15px clamp(12px, 1.6vw, 24px) !important;
@@ -93,16 +100,20 @@ const { title = 'Miss Wapas — Blanquería & Descanso | Envíos a Todo el País
         align-items: center !important;
         white-space: nowrap !important;
       }
-      .primary-header-inner .header-right-wrap .header-right span {
+      .header .primary-header-inner .header-right-wrap .header-right span {
         white-space: nowrap !important;
         font-size: clamp(12px, 1vw, 14px) !important;
       }
       @media (max-width: 767px) {
-        .primary-header-inner .header-right-wrap {
+        .header .primary-header-inner .header-right-wrap {
           display: none !important;
         }
-        .primary-header-inner {
-          padding-right: 12px !important;
+        .header .primary-header-inner {
+          padding: 0 14px !important;
+        }
+        .header .primary-header-inner .mobile-menu-items ul li a {
+          padding: 12px 0 !important;
+          font-size: 13px !important;
         }
       }
       /* Solo ajustes de encuadre para fotos reales dentro de los contenedores exactos de Roiser */
@@ -333,6 +344,18 @@ const { title = 'Miss Wapas — Blanquería & Descanso | Envíos a Todo el País
       @media (max-width: 575px) {
         .footer-items {
           grid-template-columns: 1fr !important;
+        }
+      }
+      @media (max-width: 767px) {
+        .blog-section.pb-100 {
+          padding-bottom: 32px !important;
+        }
+        #footer.footer-section {
+          padding-top: 24px !important;
+        }
+        .footer-items {
+          padding: 22px 20px !important;
+          margin-top: 0 !important;
         }
       }
       /* Guías: en pantallas angostas mostrar solo 2 tarjetas amplias sin apretar */
