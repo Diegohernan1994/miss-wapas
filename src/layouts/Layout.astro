@@ -1,0 +1,289 @@
+---
+const { title = 'Miss Wapas — Blanquería & Descanso | Envíos a Todo el País' } = Astro.props;
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="shortcut icon" href="/favicon.svg?v=2" />
+    <meta
+      name="description"
+      content="Miss Wapas: almohadas viscoelásticas, acolchados, sábanas y blanquería de descanso. Envíos a todo el país y 15% OFF por transferencia."
+    />
+    <link rel="stylesheet" href="/roiser/bootstrap.min.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="/roiser/swiper.min.css" />
+    <link rel="stylesheet" href="/roiser/nice-select.css" />
+    <link rel="stylesheet" href="/roiser/main.css" />
+    <style is:global>
+      html, body {
+        overflow-x: hidden;
+      }
+      /* Recuadro rojo derecho del menú principal: se adapta siempre al ancho del texto en cualquier dispositivo */
+      .primary-header-inner:before {
+        display: none !important;
+      }
+      @media (min-width: 992px) {
+        .primary-header-inner {
+          padding-right: 0 !important;
+          overflow: hidden;
+        }
+        .primary-header-inner .header-right-wrap {
+          background-color: var(--rr-color-theme-primary);
+          padding: 15px 24px;
+          border-radius: 0 6px 6px 0;
+          align-self: stretch;
+          display: flex;
+          align-items: center;
+          white-space: nowrap;
+        }
+      }
+      /* Solo ajustes de encuadre para fotos reales dentro de los contenedores exactos de Roiser */
+      .mw-brand-wordmark {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mw-brand-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--rr-color-theme-primary);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+      }
+      .mw-brand-name {
+        font-size: 24px;
+        font-weight: 800;
+        color: #141414;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .hero-section {
+        background-image: url('/images/hero-4k.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+      .hero-section .overlay {
+        visibility: visible !important;
+        opacity: 1 !important;
+        background: linear-gradient(90deg, rgba(248, 243, 238, 0) 0%, rgba(248, 243, 238, 0) 52%, rgba(248, 243, 238, 0.75) 72%, rgba(248, 243, 238, 0.96) 100%) !important;
+        z-index: 1 !important;
+      }
+      .hero-section .container {
+        position: relative;
+        z-index: 3;
+      }
+      .category-item .category-img {
+        height: 185px;
+        overflow: hidden;
+        border-radius: 6px;
+        background: #F6F6F7;
+      }
+      .category-item .category-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 6px;
+      }
+      .shop-item .shop-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .discount-item {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 16px !important;
+      }
+      .discount-item .content {
+        flex: 1 1 auto;
+        min-width: 0;
+        position: relative;
+        z-index: 2;
+      }
+      .discount-item .men {
+        position: static !important;
+        flex: 0 0 165px;
+        width: 165px;
+        height: 165px;
+        overflow: hidden;
+        border-radius: 8px;
+        z-index: 2 !important;
+      }
+      .discount-item .men img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .mw-collection-card {
+        background: #F6F6F7;
+        border: 1px solid #ECECEE;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: box-shadow 0.25s ease, transform 0.25s ease;
+      }
+      .mw-collection-card:hover {
+        box-shadow: 0 14px 34px rgba(20, 20, 20, 0.08);
+        transform: translateY(-2px);
+      }
+      .mw-collection-card.is-warm {
+        background: #F8F3EE;
+        border-color: #EFE6DD;
+      }
+      .mw-collection-thumb {
+        width: 100%;
+        height: 220px;
+        overflow: hidden;
+      }
+      .mw-collection-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .mw-collection-body {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+      }
+      .mw-collection-badge {
+        display: inline-block;
+        align-self: flex-start;
+        background: #fff;
+        color: var(--rr-color-theme-primary);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 4px;
+        margin-bottom: 12px;
+      }
+      .mw-collection-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #141414;
+        margin-bottom: 8px;
+      }
+      .mw-collection-desc {
+        font-size: 14px;
+        color: #74787C;
+        margin-bottom: 16px;
+        line-height: 1.5;
+      }
+      .mw-collection-links {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 20px 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 12px;
+      }
+      .mw-collection-links a {
+        font-size: 13px;
+        font-weight: 500;
+        color: #141414;
+      }
+      .mw-collection-links a:hover {
+        color: var(--rr-color-theme-primary);
+      }
+      .mw-collection-cta {
+        margin-top: auto;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--rr-color-theme-primary);
+      }
+      .footer-items {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 20px !important;
+        align-items: stretch !important;
+      }
+      .footer-items .footer-item {
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      @media (max-width: 1199px) {
+        .footer-items {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+        .footer-items .footer-item::before,
+        .footer-items .footer-item::after {
+          display: none !important;
+        }
+      }
+      @media (max-width: 575px) {
+        .footer-items {
+          grid-template-columns: 1fr !important;
+        }
+      }
+      @media (max-width: 575px) {
+        .discount-item {
+          flex-direction: column !important;
+          align-items: flex-start !important;
+        }
+        .discount-item .men {
+          width: 100% !important;
+          flex: none !important;
+          height: 180px;
+        }
+      }
+      .post-card .post-thumb {
+        height: 240px;
+        overflow: hidden;
+      }
+      .post-card .post-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .shop-item .shop-thumb .sale.oos-badge {
+        background: #141414;
+      }
+      .mw-cat-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 30px;
+      }
+      .mw-cat-pill {
+        border: 1px solid #E8E8E8;
+        background: #fff;
+        color: #141414;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 7px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+      .mw-cat-pill:hover,
+      .mw-cat-pill.active {
+        background: var(--rr-color-theme-primary);
+        border-color: var(--rr-color-theme-primary);
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <slot />
+    <script is:inline src="https://cdn.jsdelivr.net/npm/swiper@8/swiper-bundle.min.js"></script>
+  </body>
+</html>

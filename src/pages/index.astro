@@ -1,0 +1,825 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AiAssistant from '../components/AiAssistant.astro';
+import { getStoreData } from '../lib/arielStore.js';
+
+const { storeConfig: STORE_CONFIG, products: PRODUCTS, categories: CATEGORIES, agentConfig: AGENT_CONFIG } = await getStoreData();
+
+function formatARS(n) {
+  return '$' + Number(n).toLocaleString('es-AR');
+}
+
+const categoryVisuals = [
+  { id: 'Almohadas Viscoelásticas', name: 'Almohadas Visco', img: '/images/productos/almohada-visco-equilibrio-media.jpg' },
+  { id: 'Acolchados', name: 'Acolchados', img: '/images/productos/acolchado-corderito-2plazas.jpg' },
+  { id: 'Sábanas', name: 'Sábanas', img: '/images/productos/sabanas-saten-300-2plazas.jpg' },
+  { id: 'Protectores y Cubrecolchones', name: 'Cubrecolchones', img: '/images/productos/cubrecolchon-impermeable-2plazas.jpg' },
+  { id: 'Toppers y Descanso Terapéutico', name: 'Toppers & Terapia', img: '/images/productos/topper-viscoelastico-2plazas.jpg' },
+  { id: 'Covers, Mantas y Frazadas', name: 'Covers & Mantas', img: '/images/productos/cover-verano-waffle-2plazas.jpg' },
+  { id: 'Línea Baño', name: 'Línea Baño', img: '/images/productos/juego-toallas-hotelero-500g.jpg' },
+  { id: 'Combos / Packs Ahorro', name: 'Combos Ahorro', img: '/images/productos/pack-cama-lista-2plazas.jpg' }
+];
+
+const featuredDealProducts = [
+  PRODUCTS.find((p) => p.id === 'pack-cama-lista-2plazas'),
+  PRODUCTS.find((p) => p.id === 'almohada-visco-cervical-alta')
+].filter(Boolean);
+
+const guides = [
+  {
+    tag: 'Almohadas',
+    meta: 'Guía de Densidad',
+    title: '¿35, 45 o 60 kg/m³? Cómo elegir tu almohada viscoelástica según tu postura',
+    img: '/images/productos/almohada-visco-cervical-alta.jpg',
+    prompt: '¿Qué diferencia hay entre las densidades de almohadas viscoelásticas?'
+  },
+  {
+    tag: 'Sábanas',
+    meta: 'Guía de Tejidos',
+    title: 'Microfibra Brush, Percal 200 Hilos o Satén 300 Hilos: cuál conviene más',
+    img: '/images/productos/sabanas-percal-200-2plazas.jpg',
+    prompt: 'Diferencia entre sábanas microfibra, percal 200 y satén 300 hilos'
+  },
+  {
+    tag: 'Invierno & Verano',
+    meta: 'Guía de Abrigo',
+    title: 'Corderito Sherpa vs. Edredón Nórdico Hotelero: elegí el abrigo ideal',
+    img: '/images/productos/acolchado-plumon-algodon-2plazas.jpg',
+    prompt: '¿Qué diferencia hay entre el acolchado corderito y el edredón nórdico?'
+  }
+];
+---
+<Layout title="Miss Wapas — Blanquería & Descanso | Envíos a Todo el País">
+  <Header showSearch={true} storeConfig={STORE_CONFIG} />
+
+  <!-- 1. Hero Section 100% estructura Roiser con imagen de fondo completa -->
+  <section class="hero-section">
+    <div class="overlay"></div>
+    <div class="container">
+      <div class="row">
+        <div class="col-xl-8"></div>
+        <div class="col-xl-4 col-lg-12">
+          <div class="hero-content">
+            <h4 class="sub-title">Colección Descanso · Envíos a Todo el País</h4>
+            <h2 class="title">SUPER COLECCIÓN <br />MISS WAPAS</h2>
+            <h5 class="price"><span>Desde</span>$22.900</h5>
+            <a href="#catalogo" class="rr-primary-btn">Ver Colecciones</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ./ hero-section -->
+
+  <!-- 2. Category Section 100% estructura Roiser (Swiper Carousel) -->
+  <section id="categorias" class="category-section pt-100 pb-100">
+    <div class="container">
+      <div class="category-top heading-space space-border">
+        <div class="section-heading mb-0">
+          <h2 class="section-title">Nuestras Categorías</h2>
+          <p>8 categorías con 16 productos reales · Envíos a todo el país</p>
+        </div>
+        <div class="swiper-arrow">
+          <div class="swiper-nav swiper-prev" id="cat-prev" tabindex="0" role="button" aria-label="Anterior">
+            <i class="fa-solid fa-arrow-left"></i>
+          </div>
+          <div class="swiper-nav swiper-next" id="cat-next" tabindex="0" role="button" aria-label="Siguiente">
+            <i class="fa-solid fa-arrow-right"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="category-carousel swiper">
+        <div class="swiper-wrapper">
+          {categoryVisuals.map((cat) => (
+            <div class="swiper-slide">
+              <div class="category-item" style="cursor: pointer;" data-filter-cat={cat.id}>
+                <div class="category-img">
+                  <img src={cat.img} alt={cat.name} />
+                </div>
+                <h3 class="title">
+                  <a href="#catalogo" onclick="return false;">{cat.name}</a>
+                </h3>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ./ category-section -->
+
+  <!-- 3. Discount Section 100% estructura Roiser -->
+  <section class="discount-section overflow-hidden pb-100">
+    <div class="row gy-lg-0 gy-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="discount-item item-1">
+          <div class="product-overlay"></div>
+          <div class="shape"><img src="/roiser/img/dis-shpe.png" alt="shape" /></div>
+          <div class="content">
+            <span>15% Off Transferencia</span>
+            <h3 class="title">Almohadas Viscoelásticas <br />4 Densidades</h3>
+            <a href="#catalogo" data-filter-cat="Almohadas Viscoelásticas"><i class="fa-solid fa-plus"></i>Ver Colección</a>
+          </div>
+          <div class="men"><img src="/images/productos/almohada-visco-equilibrio-media.jpg" alt="Almohadas" /></div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <div class="discount-item">
+          <div class="product-overlay"></div>
+          <div class="shape"><img src="/roiser/img/dis-shpe.png" alt="shape" /></div>
+          <div class="content">
+            <span>1 ½ y 2 Plazas / Queen</span>
+            <h3 class="title">Sábanas Percal 200 <br />y Satén 300 Hilos</h3>
+            <a href="#catalogo" data-filter-cat="Sábanas"><i class="fa-solid fa-plus"></i>Ver Colección</a>
+          </div>
+          <div class="men"><img src="/images/productos/sabanas-percal-200-2plazas.jpg" alt="Sábanas" /></div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <div class="discount-item">
+          <div class="product-overlay"></div>
+          <div class="shape"><img src="/roiser/img/dis-shpe.png" alt="shape" /></div>
+          <div class="content">
+            <span>Envío Gratis +$120.000</span>
+            <h3 class="title">Acolchados, Nórdicos <br />y Combos Ahorro</h3>
+            <a href="#catalogo" data-filter-cat="Combos / Packs Ahorro"><i class="fa-solid fa-plus"></i>Ver Colección</a>
+          </div>
+          <div class="men"><img src="/images/productos/acolchado-plumon-algodon-2plazas.jpg" alt="Acolchados" /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ./ discount-section -->
+
+  <!-- 4. Fashion / Products Section 100% estructura Roiser -->
+  <section id="catalogo" class="fashion-section pb-100">
+    <div class="container">
+      <div class="category-top heading-space space-border">
+        <div class="section-heading mb-0">
+          <h2 class="section-title">ELEGÍ TU DESCANSO IDEAL</h2>
+          <p id="catalog-counter">Mostrando 16 productos reales · Precios en ARS</p>
+        </div>
+      </div>
+
+      <div class="mw-cat-filter-bar" id="category-tabs">
+        {CATEGORIES.map((cat) => (
+          <button
+            type="button"
+            data-filter-cat={cat.id}
+            class={`mw-cat-pill filter-tab ${cat.id === 'all' ? 'active' : ''}`}
+          >
+            {cat.shortName}
+          </button>
+        ))}
+      </div>
+
+      <div class="row gy-4" id="products-grid">
+        {PRODUCTS.map((p) => (
+          <div
+            class="col-xl-3 col-lg-4 col-md-6 product-card"
+            data-id={p.id}
+            data-cat={p.categoria}
+            data-search={`${p.nombre} ${p.subtitulo} ${p.categoria} ${p.densidad} ${p.plazas}`.toLowerCase()}
+          >
+            <div class="shop-item">
+              <div class="shop-thumb">
+                <div class="overlay"></div>
+                <img
+                  src={p.imagen}
+                  alt={p.nombre}
+                  loading="lazy"
+                  style={!p.stock ? 'opacity: 0.6; filter: grayscale(40%);' : ''}
+                />
+                <span class={`sale ${!p.stock ? 'oos-badge' : ''}`}>{p.badge}</span>
+                <ul class="shop-list">
+                  {p.stock ? (
+                    <li>
+                      <a href="javascript:void(0)" data-add-cart={p.id} title="Agregar al carrito">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                      </a>
+                    </li>
+                  ) : (
+                    <li>
+                      <a
+                        href="javascript:void(0)"
+                        onclick={`window.openMissWapasAI && window.openMissWapasAI('Quiero consultar por la ${p.nombre} que figura sin stock')`}
+                        title="Sin stock · Consultar al Asesor IA"
+                      >
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                      </a>
+                    </li>
+                  )}
+                  <li>
+                    <a
+                      href="javascript:void(0)"
+                      onclick={`window.openMissWapasAI && window.openMissWapasAI('Contame sobre ${p.nombre}')`}
+                      title="Consultar al Asesor IA"
+                    >
+                      <i class="fa-regular fa-heart"></i>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)" data-open-modal={p.id} title="Ver detalle, uso y cuidados">
+                      <i class="fa-regular fa-eye"></i>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div class="shop-content">
+                <span class="category">{p.categoria}</span>
+                <h3 class="title">
+                  <a href="javascript:void(0)" data-open-modal={p.id}>{p.nombre}</a>
+                </h3>
+                <div class="review-wrap">
+                  <ul class="review">
+                    <li><i class="fa-solid fa-star"></i></li>
+                    <li><i class="fa-solid fa-star"></i></li>
+                    <li><i class="fa-solid fa-star"></i></li>
+                    <li><i class="fa-solid fa-star"></i></li>
+                    <li><i class="fa-solid fa-star"></i></li>
+                  </ul>
+                  <span>({p.reviews} Reseñas)</span>
+                </div>
+                <span class="price">
+                  <span class="offer">{formatARS(p.precioAnterior)}</span>
+                  {formatARS(p.precio)}
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <!-- ./ fashion-section -->
+
+  <!-- 5. Collect Section rediseñada en 3 columnas equilibradas -->
+  <section class="collect-section pb-100">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4 col-md-6">
+          <div class="mw-collection-card">
+            <div class="mw-collection-thumb">
+              <img src="/images/productos/almohada-visco-cervical-alta.jpg" alt="Almohadas Viscoelásticas" />
+            </div>
+            <div class="mw-collection-body">
+              <span class="mw-collection-badge">4 Densidades Reales</span>
+              <h3 class="mw-collection-title">Almohadas & Ergonomía</h3>
+              <p class="mw-collection-desc">
+                Desde 35 kg/m³ suave hasta 60 kg/m³ cervical, toppers y protectores impermeables.
+              </p>
+              <ul class="mw-collection-links">
+                <li><a href="#catalogo" data-filter-cat="Almohadas Viscoelásticas">Soft Cloud 35 kg/m³</a></li>
+                <li><a href="#catalogo" data-filter-cat="Almohadas Viscoelásticas">Equilibrio 45 kg/m³</a></li>
+                <li><a href="#catalogo" data-filter-cat="Almohadas Viscoelásticas">Cervical Pro 60 kg/m³</a></li>
+                <li><a href="#catalogo" data-filter-cat="Toppers y Descanso Terapéutico">Entrepiernas & Topper</a></li>
+              </ul>
+              <a href="#catalogo" data-filter-cat="Almohadas Viscoelásticas" class="mw-collection-cta">
+                Ver Almohadas <i class="fa-solid fa-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+          <div class="mw-collection-card is-warm">
+            <div class="mw-collection-thumb">
+              <img src="/images/productos/sabanas-saten-300-2plazas.jpg" alt="Colección Sábanas" />
+            </div>
+            <div class="mw-collection-body">
+              <span class="mw-collection-badge">1 ½ y 2 Plazas / Queen</span>
+              <h3 class="mw-collection-title">Colección Sábanas</h3>
+              <p class="mw-collection-desc">
+                Microfibra práctica, percal 200 hilos 100% algodón y satén 300 hilos hotelero.
+              </p>
+              <ul class="mw-collection-links">
+                <li><a href="#catalogo" data-filter-cat="Sábanas">Microfibra 1 ½ Plaza</a></li>
+                <li><a href="#catalogo" data-filter-cat="Sábanas">Percal 200 Hilos</a></li>
+                <li><a href="#catalogo" data-filter-cat="Sábanas">Satén 300 Hilos</a></li>
+                <li><a href="#catalogo" data-filter-cat="Línea Baño">Toallas 500 g/m²</a></li>
+              </ul>
+              <a href="#catalogo" data-filter-cat="Sábanas" class="mw-collection-cta">
+                Ver Sábanas <i class="fa-solid fa-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-12">
+          <div class="mw-collection-card">
+            <div class="mw-collection-thumb">
+              <img src="/images/productos/acolchado-corderito-2plazas.jpg" alt="Acolchados y Covers" />
+            </div>
+            <div class="mw-collection-body">
+              <span class="mw-collection-badge">Invierno & Verano</span>
+              <h3 class="mw-collection-title">Acolchados & Covers</h3>
+              <p class="mw-collection-desc">
+                Reversibles livianos, corderito sherpa térmico, nórdico hotelero y cover waffle.
+              </p>
+              <ul class="mw-collection-links">
+                <li><a href="#catalogo" data-filter-cat="Acolchados">Reversible 1 ½ Plaza</a></li>
+                <li><a href="#catalogo" data-filter-cat="Acolchados">Corderito Sherpa</a></li>
+                <li><a href="#catalogo" data-filter-cat="Acolchados">Nórdico 200 Hilos</a></li>
+                <li><a href="#catalogo" data-filter-cat="Covers, Mantas y Frazadas">Cover + Manta Waffle</a></li>
+              </ul>
+              <a href="#catalogo" data-filter-cat="Acolchados" class="mw-collection-cta">
+                Ver Acolchados <i class="fa-solid fa-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ./ collect-section -->
+
+  <!-- 6. CTA Section 100% estructura Roiser (con foto + overlay rojo multiply) -->
+  <section
+    class="cta-section pt-100 pb-100"
+    style="background-image: url('/images/hero-4k.jpg');"
+  >
+    <div class="overlay"></div>
+    <div class="container">
+      <div class="cta-wrap text-center">
+        <span>Envíos a Todo el País · Tienda Online</span>
+        <h2 class="title">-15% Off Transferencia <br />En Toda la Tienda</h2>
+        <a href="#catalogo" data-filter-cat="all" class="rr-primary-btn cta-btn">Ver Todos los Productos</a>
+      </div>
+    </div>
+  </section>
+  <!-- ./ cta-section -->
+
+  <!-- 7. Deal of the Days 100% estructura Roiser -->
+  <section class="deal-section pt-100 pb-100">
+    <div class="container">
+      <div class="row deal-wrap align-items-center">
+        <div class="shape"><img src="/roiser/img/deal-shape.png" alt="shape" /></div>
+        <div class="col-xl-5 col-lg-12">
+          <div class="deal-content">
+            <div class="section-heading mb-0">
+              <h2 class="section-title">Ofertas de la Semana</h2>
+              <p>
+                Renová tu dormitorio con nuestro Pack Cama Lista 2 Plazas (-15% y envío gratis) o la Almohada Cervical Ortopédica Pro de alta densidad.
+              </p>
+            </div>
+            <div class="deal-info">
+              <div class="icon">
+                <img src="/roiser/img/deal-icon.png" alt="icon" />
+              </div>
+              <div class="content">
+                <p>Despacho rápido en 24-48 hs hábiles <br /> y envíos por Andreani a todo el país</p>
+              </div>
+            </div>
+            <a href="#catalogo" data-filter-cat="Combos / Packs Ahorro" class="rr-primary-btn deal-btn">
+              Ver Más Combos
+            </a>
+          </div>
+        </div>
+        <div class="col-xl-7 col-lg-12">
+          <div class="row gy-md-0 gy-4">
+            {featuredDealProducts.map((p) => (
+              <div class="col-md-6">
+                <div class="shop-item deal-shop">
+                  <div class="shop-thumb">
+                    <div class="overlay"></div>
+                    <img src={p.imagen} alt={p.nombre} />
+                    <span class="sale">{p.badge}</span>
+                    <ul class="shop-list">
+                      <li>
+                        <a href="javascript:void(0)" data-buy-direct={p.id} title="Ir directo a pagar">
+                          <i class="fa-solid fa-cart-shopping"></i>
+                        </a>
+                      </li>
+                      <li>
+                        <a href="javascript:void(0)" data-open-modal={p.id} title="Ver ficha técnica">
+                          <i class="fa-regular fa-eye"></i>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="shop-content">
+                    <span class="category">{p.categoria}</span>
+                    <h3 class="title">
+                      <a href="javascript:void(0)" data-open-modal={p.id}>{p.nombre}</a>
+                    </h3>
+                    <div class="review-wrap">
+                      <ul class="review">
+                        <li><i class="fa-solid fa-star"></i></li>
+                        <li><i class="fa-solid fa-star"></i></li>
+                        <li><i class="fa-solid fa-star"></i></li>
+                        <li><i class="fa-solid fa-star"></i></li>
+                        <li><i class="fa-solid fa-star"></i></li>
+                      </ul>
+                      <span>({p.reviews} Reseñas)</span>
+                    </div>
+                    <span class="price">
+                      <span class="offer">{formatARS(p.precioAnterior)}</span>
+                      {formatARS(p.precio)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ./ deal-section -->
+
+  <!-- 8. Blog / Guías de Descanso 100% estructura Roiser -->
+  <section class="blog-section pb-100">
+    <div class="container">
+      <div class="section-heading text-center">
+        <h2 class="section-title mb-0">Guías para Elegir Mejor</h2>
+      </div>
+      <div class="row gy-lg-0 gy-4 justify-content-center">
+        {guides.map((g) => (
+          <div class="col-lg-4 col-md-6">
+            <div class="post-card">
+              <div class="post-thumb">
+                <img src={g.img} alt={g.title} />
+              </div>
+              <div class="post-content-wrap">
+                <div class="post-content">
+                  <ul class="post-meta">
+                    <li><i class="fa-solid fa-book-open"></i>{g.meta}</li>
+                    <li><i class="fa-solid fa-tag"></i>{g.tag}</li>
+                  </ul>
+                  <h3 class="title">
+                    <a href="javascript:void(0)" onclick={`window.openMissWapasAI && window.openMissWapasAI('${g.prompt}')`}>
+                      {g.title}
+                    </a>
+                  </h3>
+                </div>
+                <div class="post-bottom">
+                  <a
+                    href="javascript:void(0)"
+                    onclick={`window.openMissWapasAI && window.openMissWapasAI('${g.prompt}')`}
+                    class="read-more"
+                  >
+                    Consultar al Asesor IA<i class="fa-solid fa-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <!-- ./ blog-section -->
+
+  <Footer storeConfig={STORE_CONFIG} />
+  <AiAssistant products={PRODUCTS} agentConfig={AGENT_CONFIG} />
+
+  <!-- Modal de Detalle de Producto -->
+  <div id="product-modal" class="position-fixed top-0 start-0 w-100 h-100 d-none align-items-center justify-content-center p-3" style="z-index: 1050; background: rgba(0,0,0,0.6);">
+    <div class="bg-white rounded-3 shadow-lg w-100" style="max-width: 720px; max-height: 90vh; overflow-y: auto;">
+      <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
+        <span id="modal-cat" class="fw-bold text-uppercase" style="font-size: 12px; color: var(--rr-color-theme-primary);"></span>
+        <button id="modal-close" type="button" class="btn-close" aria-label="Cerrar"></button>
+      </div>
+      <div class="p-4 row g-4">
+        <div class="col-md-6">
+          <img id="modal-img" src="" alt="" class="w-100 rounded-2 border" style="height: 240px; object-fit: cover;" />
+          <div class="mt-3 p-3 rounded-2 bg-light" style="font-size: 12px;">
+            <p class="mb-1"><strong>Medidas / Plazas:</strong> <span id="modal-plazas"></span></p>
+            <p class="mb-0"><strong>Densidad / Calidad:</strong> <span id="modal-densidad"></span></p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h3 id="modal-title" class="fw-bold mb-2" style="font-size: 20px;"></h3>
+          <div class="d-flex align-items-baseline gap-2 mb-1">
+            <span id="modal-price" class="fw-bold" style="font-size: 22px; color: var(--rr-color-theme-primary);"></span>
+            <span id="modal-old-price" class="text-muted text-decoration-line-through" style="font-size: 14px;"></span>
+          </div>
+          <p id="modal-transfer" class="text-success fw-semibold mb-2" style="font-size: 12px;"></p>
+          <p id="modal-desc" class="text-muted mb-3" style="font-size: 13px;"></p>
+          <div class="p-2 rounded-2 bg-light border mb-3">
+            <div class="fw-bold text-uppercase mb-1" style="font-size: 11px;">¿Para quién / Uso?</div>
+            <p id="modal-uso" class="mb-0 text-muted" style="font-size: 12px;"></p>
+          </div>
+          <div class="mb-3">
+            <div class="fw-bold text-uppercase mb-1" style="font-size: 11px;">Recomendaciones y cuidados</div>
+            <ul id="modal-recs" class="ps-3 mb-0 text-muted" style="font-size: 12px;"></ul>
+          </div>
+          <div id="modal-actions" class="d-flex gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Carrito -->
+  <div id="cart-drawer" class="position-fixed top-0 start-0 w-100 h-100 d-none justify-content-end" style="z-index: 1050; background: rgba(0,0,0,0.5);">
+    <div class="bg-white h-100 d-flex flex-column shadow-lg" style="width: 100%; max-width: 400px;">
+      <div class="px-4 py-3 border-bottom d-flex align-items-center justify-content-between">
+        <h5 class="fw-bold mb-0">Tu Carrito Miss Wapas</h5>
+        <button id="cart-close" type="button" class="btn-close" aria-label="Cerrar"></button>
+      </div>
+      <div id="cart-shipping-bar" class="px-4 py-2 bg-light border-bottom" style="font-size: 12px; font-weight: 600;"></div>
+      <div id="cart-items" class="flex-grow-1 overflow-auto p-3 d-flex flex-column gap-2"></div>
+      <div class="p-4 border-top bg-light">
+        <div class="d-flex justify-content-between mb-1" style="font-size: 14px;">
+          <span class="text-muted">Subtotal (Lista):</span>
+          <strong id="cart-subtotal">$0</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-3 text-success" style="font-size: 14px;">
+          <span>Con 15% OFF Transferencia:</span>
+          <strong id="cart-transfer">$0</strong>
+        </div>
+        <a href="/pago" class="rr-primary-btn w-100 text-center d-block">Ir a la Página de Pago →</a>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script define:vars={{ productsData: PRODUCTS, freeThreshold: STORE_CONFIG.freeShippingThreshold, transferPct: STORE_CONFIG.transferDiscountPercent }}>
+  (function () {
+    const STORAGE_KEY = 'misswapas_cart';
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    // Inicializar Swiper en .category-carousel idéntico a Roiser
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.Swiper) {
+        new window.Swiper('.category-carousel', {
+          slidesPerView: 6,
+          spaceBetween: 30,
+          loop: true,
+          navigation: {
+            nextEl: '#cat-next',
+            prevEl: '#cat-prev'
+          },
+          breakpoints: {
+            0: { slidesPerView: 2, spaceBetween: 16 },
+            576: { slidesPerView: 3, spaceBetween: 20 },
+            768: { slidesPerView: 4, spaceBetween: 24 },
+            1200: { slidesPerView: 6, spaceBetween: 30 }
+          }
+        });
+      }
+    });
+
+    function formatARS(n) {
+      return '$' + Number(n).toLocaleString('es-AR');
+    }
+
+    function getCart() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCart(cart) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+      renderCartUI();
+    }
+
+    window.goToCheckoutWithProduct = function (id, qty = 1) {
+      const p = productsData.find((x) => x.id === id);
+      if (!p || !p.stock) return;
+      const cart = getCart();
+      const ex = cart.find((c) => c.id === id);
+      if (ex) ex.qty += qty;
+      else cart.push({ id, qty });
+      saveCart(cart);
+      window.location.href = '/pago';
+    };
+
+    function addToCart(id) {
+      const p = productsData.find((x) => x.id === id);
+      if (!p || !p.stock) return;
+      const cart = getCart();
+      const ex = cart.find((c) => c.id === id);
+      if (ex) ex.qty += 1;
+      else cart.push({ id, qty: 1 });
+      saveCart(cart);
+      openCartDrawer();
+    }
+
+    function updateQty(id, delta) {
+      const cart = getCart()
+        .map((c) => (c.id === id ? { ...c, qty: c.qty + delta } : c))
+        .filter((c) => c.qty > 0);
+      saveCart(cart);
+    }
+
+    function renderCartUI() {
+      const cart = getCart();
+      let total = 0;
+      let count = 0;
+
+      const itemsEl = document.getElementById('cart-items');
+      if (itemsEl) itemsEl.innerHTML = '';
+
+      cart.forEach((item) => {
+        const p = productsData.find((x) => x.id === item.id);
+        if (!p || !p.stock) return;
+        total += p.precio * item.qty;
+        count += item.qty;
+
+        if (itemsEl) {
+          const row = document.createElement('div');
+          row.className = 'd-flex align-items-center gap-3 bg-white border rounded-2 p-2';
+          row.innerHTML = `
+            <img src="${p.imagen}" alt="${p.nombre}" class="rounded" style="width: 54px; height: 54px; object-fit: cover;" />
+            <div class="flex-grow-1" style="min-width: 0;">
+              <p class="fw-bold mb-0 text-truncate" style="font-size: 12px;">${p.nombre}</p>
+              <p class="fw-bold mb-1" style="font-size: 12px; color: var(--rr-color-theme-primary);">${formatARS(p.precio)}</p>
+              <div class="d-flex align-items-center gap-2">
+                <button type="button" data-qty-minus="${p.id}" class="btn btn-sm btn-outline-secondary py-0 px-2">-</button>
+                <span class="fw-bold" style="font-size: 12px;">${item.qty}</span>
+                <button type="button" data-qty-plus="${p.id}" class="btn btn-sm btn-outline-secondary py-0 px-2">+</button>
+              </div>
+            </div>
+          `;
+          itemsEl.appendChild(row);
+        }
+      });
+
+      if (itemsEl && cart.length === 0) {
+        itemsEl.innerHTML = '<p class="text-muted text-center py-5" style="font-size: 13px;">Tu carrito está vacío. Explorá el catálogo o consultale al Asesor IA.</p>';
+      }
+
+      itemsEl?.querySelectorAll('[data-qty-minus]').forEach((b) =>
+        b.addEventListener('click', () => updateQty(b.getAttribute('data-qty-minus'), -1))
+      );
+      itemsEl?.querySelectorAll('[data-qty-plus]').forEach((b) =>
+        b.addEventListener('click', () => updateQty(b.getAttribute('data-qty-plus'), 1))
+      );
+
+      const transferTotal = Math.round(total * (1 - transferPct / 100));
+      document.getElementById('header-cart-count').textContent = String(count);
+      document.getElementById('header-cart-total').textContent = formatARS(total);
+      document.getElementById('cart-subtotal').textContent = formatARS(total);
+      document.getElementById('cart-transfer').textContent = formatARS(transferTotal);
+
+      const bar = document.getElementById('cart-shipping-bar');
+      if (bar) {
+        if (total >= freeThreshold) {
+          bar.innerHTML = '<span class="text-success">✓ ¡Tenés ENVÍO GRATIS a todo el país!</span>';
+        } else if (total > 0) {
+          bar.textContent = `Te faltan ${formatARS(freeThreshold - total)} para tener envío GRATIS a todo el país.`;
+        } else {
+          bar.textContent = `Envío GRATIS en compras desde ${formatARS(freeThreshold)}.`;
+        }
+      }
+    }
+
+    function applyFilters() {
+      const cards = document.querySelectorAll('.product-card');
+      let visible = 0;
+      cards.forEach((card) => {
+        const cat = card.getAttribute('data-cat');
+        const hay = card.getAttribute('data-search') || '';
+        const matchCat = currentFilter === 'all' || cat === currentFilter;
+        const matchSearch = !currentSearch || hay.includes(currentSearch.toLowerCase());
+        if (matchCat && matchSearch) {
+          card.classList.remove('d-none');
+          visible++;
+        } else {
+          card.classList.add('d-none');
+        }
+      });
+
+      const counter = document.getElementById('catalog-counter');
+      if (counter) {
+        counter.textContent = `Mostrando ${visible} producto${visible === 1 ? '' : 's'} reales · Precios en ARS`;
+      }
+
+      document.querySelectorAll('.filter-tab').forEach((tab) => {
+        const tabCat = tab.getAttribute('data-filter-cat');
+        tab.classList.toggle('active', tabCat === currentFilter);
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const catTarget = e.target.closest('[data-filter-cat]');
+      if (catTarget) {
+        currentFilter = catTarget.getAttribute('data-filter-cat') || 'all';
+        applyFilters();
+        document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      const navCat = e.target.closest('[data-nav-cat]');
+      if (navCat) {
+        e.preventDefault();
+        currentFilter = navCat.getAttribute('data-nav-cat') || 'all';
+        applyFilters();
+        document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      const addBtn = e.target.closest('[data-add-cart]');
+      if (addBtn) {
+        addToCart(addBtn.getAttribute('data-add-cart'));
+        return;
+      }
+
+      const buyBtn = e.target.closest('[data-buy-direct]');
+      if (buyBtn) {
+        window.goToCheckoutWithProduct(buyBtn.getAttribute('data-buy-direct'), 1);
+        return;
+      }
+
+      const modalBtn = e.target.closest('[data-open-modal]');
+      if (modalBtn) {
+        openModal(modalBtn.getAttribute('data-open-modal'));
+        return;
+      }
+    });
+
+    document.getElementById('header-search-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      currentFilter = document.getElementById('header-category-select')?.value || 'all';
+      currentSearch = document.getElementById('header-search-input')?.value.trim() || '';
+      applyFilters();
+      document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    const modal = document.getElementById('product-modal');
+    function openModal(id) {
+      const p = productsData.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById('modal-cat').textContent = p.categoria;
+      document.getElementById('modal-img').src = p.imagen;
+      document.getElementById('modal-img').alt = p.nombre;
+      document.getElementById('modal-title').textContent = p.nombre;
+      document.getElementById('modal-plazas').textContent = p.plazas;
+      document.getElementById('modal-densidad').textContent = p.densidad;
+      document.getElementById('modal-price').textContent = formatARS(p.precio);
+      document.getElementById('modal-old-price').textContent = formatARS(p.precioAnterior);
+      document.getElementById('modal-transfer').textContent = `${formatARS(Math.round(p.precio * (1 - transferPct / 100)))} pagando con 15% OFF transferencia`;
+      document.getElementById('modal-desc').textContent = p.descripcion;
+      document.getElementById('modal-uso').textContent = p.uso;
+
+      const recs = document.getElementById('modal-recs');
+      recs.innerHTML = '';
+      p.recomendaciones.forEach((r) => {
+        const li = document.createElement('li');
+        li.textContent = r;
+        recs.appendChild(li);
+      });
+
+      const actions = document.getElementById('modal-actions');
+      if (p.stock) {
+        actions.innerHTML = `
+          <button type="button" id="modal-add-btn" class="btn btn-outline-dark btn-sm flex-fill fw-bold py-2">Agregar al Carrito</button>
+          <button type="button" id="modal-buy-btn" class="btn btn-sm flex-fill fw-bold py-2 text-white" style="background: var(--rr-color-theme-primary);">Ir directo a Pagar</button>
+        `;
+        document.getElementById('modal-add-btn').onclick = () => {
+          closeModal();
+          addToCart(p.id);
+        };
+        document.getElementById('modal-buy-btn').onclick = () => window.goToCheckoutWithProduct(p.id, 1);
+      } else {
+        actions.innerHTML = `
+          <button type="button" id="modal-ai-alt" class="btn btn-outline-danger btn-sm w-100 fw-bold py-2">
+            Sin stock · Consultar alternativas al Asesor IA
+          </button>
+        `;
+        document.getElementById('modal-ai-alt').onclick = () => {
+          closeModal();
+          window.openMissWapasAI && window.openMissWapasAI('Quiero alternativas porque la Almohada Fresh Gel está sin stock');
+        };
+      }
+
+      modal.classList.remove('d-none');
+      modal.classList.add('d-flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('d-none');
+      modal.classList.remove('d-flex');
+    }
+
+    document.getElementById('modal-close')?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    const cartDrawer = document.getElementById('cart-drawer');
+    function openCartDrawer() {
+      cartDrawer.classList.remove('d-none');
+      cartDrawer.classList.add('d-flex');
+    }
+    function closeCartDrawer() {
+      cartDrawer.classList.add('d-none');
+      cartDrawer.classList.remove('d-flex');
+    }
+    document.getElementById('open-cart-btn')?.addEventListener('click', openCartDrawer);
+    document.getElementById('cart-close')?.addEventListener('click', closeCartDrawer);
+    cartDrawer?.addEventListener('click', (e) => {
+      if (e.target === cartDrawer) closeCartDrawer();
+    });
+
+    renderCartUI();
+  })();
+</script>

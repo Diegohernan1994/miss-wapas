@@ -1,0 +1,121 @@
+---
+import { getStoreData } from '../lib/arielStore.js';
+const { storeConfig: propConfig } = Astro.props;
+const STORE_CONFIG = propConfig || (await getStoreData()).storeConfig;
+---
+<footer id="footer" class="footer-section bg-grey pt-60">
+  <div class="container">
+    <!-- Barra de confianza estilo Roiser -->
+    <div class="footer-items">
+      <div class="footer-item">
+        <div class="icon">
+          <img src="/roiser/img/footer-1.png" alt="Envío gratis" />
+        </div>
+        <div class="content">
+          <h4 class="title">Envíos a Todo el País</h4>
+          <span>Gratis desde ${Number(STORE_CONFIG.freeShippingThreshold || 120000).toLocaleString('es-AR')} a todo el país</span>
+        </div>
+      </div>
+      <div class="footer-item">
+        <div class="icon">
+          <img src="/roiser/img/footer-2.png" alt="Cambios" />
+        </div>
+        <div class="content">
+          <h4 class="title">{STORE_CONFIG.transferDiscountPercent || 15}% OFF Transferencia</h4>
+          <span>Descuento automático en el checkout</span>
+        </div>
+      </div>
+      <div class="footer-item">
+        <div class="icon">
+          <img src="/roiser/img/footer-3.png" alt="Pago seguro" />
+        </div>
+        <div class="content">
+          <h4 class="title">Pagos Seguros</h4>
+          <span>Transferencia o 3 cuotas sin interés</span>
+        </div>
+      </div>
+      <div class="footer-item item-2">
+        <div class="icon">
+          <img src="/roiser/img/footer-4.png" alt="Asesoría" />
+        </div>
+        <div class="content">
+          <h4 class="title">Asesoría IA 24/7</h4>
+          <span>Elegí con datos reales del catálogo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Widgets del footer estilo Roiser -->
+    <div class="row footer-widget-wrap pb-60">
+      <div class="col-lg-4 col-md-6">
+        <div class="footer-widget">
+          <div class="widget-header">
+            <h3 class="widget-title">Sobre Miss Wapas</h3>
+          </div>
+          <div class="footer-contact">
+            <div class="icon"><i class="fa-solid fa-phone"></i></div>
+            <div class="content">
+              <span>¿Consultas? Llamanos</span>
+              <a href={`tel:${STORE_CONFIG.phoneDisplay}`}>{STORE_CONFIG.phoneDisplay}</a>
+            </div>
+          </div>
+          <ul class="schedule-list">
+            <li><span>Lunes a Viernes:</span>9:00 a 20:00 hs</li>
+            <li><span>Sábados:</span>9:00 a 20:00 hs</li>
+            <li><span>Atención:</span>100% Online · Envíos Nacionales</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="footer-widget">
+          <div class="widget-header">
+            <h3 class="widget-title">Categorías e Info</h3>
+          </div>
+          <ul class="footer-list">
+            <li><a href="/#catalogo">Almohadas Viscoelásticas</a></li>
+            <li><a href="/#catalogo">Acolchados 1 y 2 Plazas</a></li>
+            <li><a href="/#catalogo">Sábanas Percal y Satén</a></li>
+            <li><a href="/#catalogo">Combos Cama Lista (-15%)</a></li>
+            <li><a href="/como-comprar">Cómo Comprar, Cambios y Devoluciones</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-12">
+        <div class="footer-widget">
+          <div class="widget-header">
+            <h3 class="widget-title">Asesoría Comercial IA</h3>
+          </div>
+          <div class="news-form-wrap">
+            <p class="mb-20">
+              ¿No sabés qué densidad de almohada elegir o qué sábanas van mejor con tu colchón? Consultale a nuestra asesora IA ahora.
+            </p>
+            <button
+              type="button"
+              onclick="window.openMissWapasAI && window.openMissWapasAI()"
+              class="rr-primary-btn"
+            >
+              Abrir Asesor IA
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="copyright-area">
+    <div class="container">
+      <div class="row copyright-content">
+        <div class="col-md-6">
+          <p>Copyright © 2026 <span>Miss Wapas</span> · Envíos a todo el país. Todos los derechos reservados.</p>
+        </div>
+        <div class="col-md-6">
+          <ul class="payment-list">
+            <li><span>Transferencia 15% OFF · Visa · Mastercard · Andreani</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

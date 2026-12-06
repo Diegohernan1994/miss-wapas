@@ -1,0 +1,137 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AiAssistant from '../components/AiAssistant.astro';
+import { getStoreData } from '../lib/arielStore.js';
+
+const { storeConfig: STORE_CONFIG, products: PRODUCTS, agentConfig: AGENT_CONFIG } = await getStoreData();
+const steps = STORE_CONFIG.howToBuySteps || [];
+const exchanges = STORE_CONFIG.exchangesPolicy || [];
+const returns = STORE_CONFIG.returnsPolicy || [];
+---
+<Layout title={`Cómo Comprar, Cambios y Devoluciones — ${STORE_CONFIG.brandName}`}>
+  <Header showSearch={false} storeConfig={STORE_CONFIG} />
+
+  <main class="container py-5">
+    <div class="mb-5">
+      <a href="/" class="fw-bold text-decoration-none" style="font-size: 13px; color: var(--rr-color-theme-primary);">
+        ← Volver a la tienda
+      </a>
+      <h1 class="fw-bold mt-2 mb-2" style="font-size: 36px;">Cómo Comprar, Cambios y Devoluciones</h1>
+      <p class="text-muted mb-0" style="font-size: 15px; max-width: 720px;">
+        Comprá 100% online en Miss Wapas con envíos a todo el país, 15% OFF por transferencia bancaria y asesoría en vivo para elegir el producto ideal.
+      </p>
+    </div>
+
+    <!-- 1. Proceso de compra paso a paso -->
+    <section class="mb-5">
+      <h2 class="fw-bold mb-4" style="font-size: 24px;">1. Proceso de Compra Paso a Paso</h2>
+      <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+          <div class="bg-light border rounded-3 p-4 h-100">
+            <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center mb-3" style="width: 38px; height: 38px; background: var(--rr-color-theme-primary);">
+              1
+            </div>
+            <h5 class="fw-bold mb-2">Elegí tu producto</h5>
+            <p class="text-muted mb-0" style="font-size: 14px;">
+              Explorá el catálogo por categoría o consultale al <strong>Asesor IA</strong> para comparar densidades, hilos o medidas según tu cama y postura.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <div class="bg-light border rounded-3 p-4 h-100">
+            <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center mb-3" style="width: 38px; height: 38px; background: var(--rr-color-theme-primary);">
+              2
+            </div>
+            <h5 class="fw-bold mb-2">Sumalo al carrito o pedilo por IA</h5>
+            <p class="text-muted mb-0" style="font-size: 14px;">
+              Hacé clic en el ícono de carrito en cualquier tarjeta, o pedile directamente al Asesor IA: <em>"Quiero pedir [producto]"</em> para ir directo al pago.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <div class="bg-light border rounded-3 p-4 h-100">
+            <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center mb-3" style="width: 38px; height: 38px; background: var(--rr-color-theme-primary);">
+              3
+            </div>
+            <h5 class="fw-bold mb-2">Elegí tu envío nacional</h5>
+            <p class="text-muted mb-0" style="font-size: 14px;">
+              En <strong>/pago</strong> elegís envío prioritario (24-48 hs), retiro en sucursal Andreani / Correo Argentino o envío a domicilio. <strong>¡Gratis desde $120.000!</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <div class="bg-light border rounded-3 p-4 h-100">
+            <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center mb-3" style="width: 38px; height: 38px; background: var(--rr-color-theme-primary);">
+              4
+            </div>
+            <h5 class="fw-bold mb-2">Pagá y recibí tu pedido</h5>
+            <p class="text-muted mb-0" style="font-size: 14px;">
+              Accedé automáticamente al <strong>15% OFF pagando por transferencia bancaria</strong> o elegí tarjeta en hasta <strong>3 cuotas sin interés</strong> al precio de lista.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Cambios y Devoluciones -->
+    <section class="row g-4 mb-5">
+      <div class="col-lg-6">
+        <div class="bg-white border rounded-3 p-4 h-100">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="fa-solid fa-rotate" style="color: var(--rr-color-theme-primary); font-size: 20px;"></i>
+            <h3 class="fw-bold mb-0" style="font-size: 20px;">Política de Cambios</h3>
+          </div>
+          <ul class="text-muted ps-3 mb-0 d-flex flex-column gap-2" style="font-size: 14px;">
+            <li>Podés solicitar un cambio dentro de los <strong>30 días corridos</strong> desde que recibís tu pedido.</li>
+            <li>Por razones de higiene en productos de descanso (almohadas, sábanas y cubrecolchones), el producto debe estar <strong>sin uso, sin lavar y en su empaque original cerrado</strong>.</li>
+            <li>Si recibiste un producto con falla de fabricación o distinto al que pediste, <strong>el retiro y reenvío corren 100% a nuestro cargo</strong>.</li>
+            <li>Si el cambio es por preferencia de medida, color o densidad, el envío de ida y vuelta corre por cuenta del comprador.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="bg-white border rounded-3 p-4 h-100">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="fa-solid fa-shield-halved" style="color: var(--rr-color-theme-primary); font-size: 20px;"></i>
+            <h3 class="fw-bold mb-0" style="font-size: 20px;">Devoluciones y Garantía</h3>
+          </div>
+          <ul class="text-muted ps-3 mb-0 d-flex flex-column gap-2" style="font-size: 14px;">
+            <li>Contás con <strong>10 días corridos</strong> de derecho de arrepentimiento desde la recepción de la compra (Ley 24.240 de Defensa del Consumidor), siempre que el artículo conserve su embalaje original intacto y sin uso.</li>
+            <li>Una vez recibido y verificado el estado del producto, el reintegro se realiza por el mismo medio de pago dentro de las <strong>48 a 72 hs hábiles</strong>.</li>
+            <li>Todos los productos viscoelásticos cuentan con garantía ante defectos de espuma o costuras de fábrica.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CTA Final -->
+    <section class="bg-light border rounded-3 p-4 p-md-5 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h4 class="fw-bold mb-1">¿Tenés dudas antes de comprar?</h4>
+        <p class="text-muted mb-0" style="font-size: 14px;">
+          Nuestra asesora IA responde en el acto usando únicamente la información oficial de cada producto.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/#catalogo" class="rr-primary-btn">Ver Catálogo</a>
+        <button
+          type="button"
+          onclick="window.openMissWapasAI && window.openMissWapasAI()"
+          class="rr-primary-btn"
+          style="background: #141414;"
+        >
+          Consultar al Asesor IA
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <Footer storeConfig={STORE_CONFIG} />
+  <AiAssistant products={PRODUCTS} agentConfig={AGENT_CONFIG} />
+</Layout>

@@ -1,0 +1,138 @@
+---
+import { CATEGORIES } from '../data/products.js';
+import { getStoreData } from '../lib/arielStore.js';
+const { showSearch = true, storeConfig: propConfig } = Astro.props;
+const STORE_CONFIG = propConfig || (await getStoreData()).storeConfig;
+---
+<header class="header sticky-active">
+  <!-- Nivel 1: Top Bar idéntico a Roiser (sin selector de idioma) -->
+  <div class="top-bar">
+    <div class="container">
+      <div class="top-bar-inner">
+        <div class="top-bar-left">
+          <ul class="top-left-list">
+            <li><a href="/#categorias">Categorías</a></li>
+            <li><a href="/#catalogo">Catálogo</a></li>
+            <li><a href="/como-comprar">Cómo Comprar</a></li>
+            <li><a href="javascript:void(0)" onclick="window.openMissWapasAI && window.openMissWapasAI()">Asesor IA</a></li>
+            <li><a href="/pago">Checkout</a></li>
+          </ul>
+        </div>
+        <div class="top-bar-middle">
+          <span>Envío gratis a todo el país en compras desde ${Number(STORE_CONFIG.freeShippingThreshold || 120000).toLocaleString('es-AR')}</span>
+        </div>
+        <div class="top-bar-right">
+          <ul class="top-right-list">
+            <li><a href="/#footer">Envíos a Todo el País</a></li>
+            <li><span>ARS $</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nivel 2: Header Middle idéntico a Roiser -->
+  <div class="header-middle">
+    <div class="container">
+      <div class="header-middle-inner">
+        <div class="header-middle-left">
+          <div class="header-logo d-lg-block">
+            <a href="/" class="d-inline-flex align-items-center" aria-label="Miss Wapas Inicio">
+              <svg viewBox="0 0 280 56" width="210" height="42" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Miss Wapas">
+                <rect x="0" y="3" width="50" height="50" rx="12" fill="#141414"/>
+                <text x="7" y="36" font-family="'Jost', sans-serif" font-size="21" font-weight="700" fill="#FF6BA6">M</text>
+                <text x="24" y="36" font-family="'Jost', sans-serif" font-size="21" font-weight="800" fill="#FFFFFF">W</text>
+                <text x="64" y="38" font-family="'Jost', sans-serif" font-size="30" font-weight="300" letter-spacing="2" fill="#E84B8A">MISS</text>
+                <text x="142" y="38" font-family="'Jost', sans-serif" font-size="30" font-weight="700" letter-spacing="1.5" fill="#141414">WAPAS</text>
+              </svg>
+            </a>
+          </div>
+          {showSearch && (
+            <div class="category-form-wrap">
+              <select
+                id="header-category-select"
+                aria-label="Categorías"
+                style="border: none; background: transparent; font-size: 14px; font-weight: 500; color: #141414; padding: 0 14px; outline: none; cursor: pointer;"
+              >
+                {CATEGORIES.map((cat) => (
+                  <option value={cat.id}>{cat.shortName}</option>
+                ))}
+              </select>
+              <form id="header-search-form" class="header-form">
+                <input id="header-search-input" class="form-control" type="text" name="search" placeholder="Buscar productos..." />
+                <button type="submit" class="submit rr-primary-btn">Buscar aquí</button>
+              </form>
+            </div>
+          )}
+        </div>
+
+        <div class="header-middle-right">
+          <ul class="contact-item-list">
+            <li>
+              <div class="content">
+                <span>Llamanos ahora:</span>
+                <a class="number" href={`tel:${STORE_CONFIG.phoneDisplay}`}>{STORE_CONFIG.phoneDisplay}</a>
+              </div>
+              <a href={`tel:${STORE_CONFIG.phoneDisplay}`} class="icon">
+                <i class="fa-solid fa-phone"></i>
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" onclick="window.openMissWapasAI && window.openMissWapasAI()" class="icon" title="Asesor Comercial IA">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" id="open-cart-btn" class="icon">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span id="header-cart-count">0</span>
+              </a>
+              <div class="content">
+                <span>Tu carrito,</span>
+                <h5 class="number" id="header-cart-total">$0</h5>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nivel 3: Primary Header oscuro idéntico a Roiser -->
+  <div class="primary-header">
+    <div class="container">
+      <div class="primary-header-inner">
+        <div class="header-logo mobile-logo">
+          <a href="/" class="d-inline-flex align-items-center" aria-label="Miss Wapas Inicio">
+            <svg viewBox="0 0 280 56" width="180" height="36" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Miss Wapas">
+              <rect x="0" y="3" width="50" height="50" rx="12" fill="#141414"/>
+              <text x="7" y="36" font-family="'Jost', sans-serif" font-size="21" font-weight="700" fill="#FF6BA6">M</text>
+              <text x="24" y="36" font-family="'Jost', sans-serif" font-size="21" font-weight="800" fill="#FFFFFF">W</text>
+              <text x="64" y="38" font-family="'Jost', sans-serif" font-size="30" font-weight="300" letter-spacing="2" fill="#E84B8A">MISS</text>
+              <text x="142" y="38" font-family="'Jost', sans-serif" font-size="30" font-weight="700" letter-spacing="1.5" fill="#141414">WAPAS</text>
+            </svg>
+          </a>
+        </div>
+        <div class="header-menu-wrap">
+          <div class="mobile-menu-items" style="display: block;">
+            <ul>
+              <li class="active"><a href="/">Inicio</a></li>
+              <li><a href="/#catalogo">Tienda</a></li>
+              <li><a href="/#catalogo" data-nav-cat="Almohadas Viscoelásticas">Almohadas</a></li>
+              <li><a href="/#catalogo" data-nav-cat="Acolchados">Acolchados</a></li>
+              <li><a href="/#catalogo" data-nav-cat="Sábanas">Sábanas</a></li>
+              <li><a href="/#catalogo" data-nav-cat="Combos / Packs Ahorro">Combos</a></li>
+              <li><a href="/como-comprar">Cómo Comprar</a></li>
+              <li><a href="/pago">Pago</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="header-right-wrap">
+          <div class="header-right" style="cursor: pointer;" onclick="window.openMissWapasAI && window.openMissWapasAI()">
+            <span>{STORE_CONFIG.transferDiscountPercent || 15}% Off Transferencia <span>Sale</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

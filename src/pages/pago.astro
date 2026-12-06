@@ -1,0 +1,273 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AiAssistant from '../components/AiAssistant.astro';
+import { getStoreData } from '../lib/arielStore.js';
+
+const { storeConfig: STORE_CONFIG, products: PRODUCTS, agentConfig: AGENT_CONFIG } = await getStoreData();
+const shippingList = Object.values(STORE_CONFIG.shippingRates);
+---
+<Layout title="Finalizar Compra — Miss Wapas | Envíos a Todo el País">
+  <Header showSearch={false} storeConfig={STORE_CONFIG} />
+
+  <main class="container py-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+      <div>
+        <a href="/" class="fw-bold text-decoration-none" style="font-size: 13px; color: var(--rr-color-theme-primary);">← Seguir viendo el catálogo</a>
+        <h1 class="fw-bold mt-2 mb-1" style="font-size: 32px;">Finalizar Compra</h1>
+        <p class="text-muted mb-0" style="font-size: 14px;">Despachamos a todo el país por Andreani y Correo Argentino.</p>
+      </div>
+      <span class="badge rounded-pill px-3 py-2" style="background: #f7e9e6; color: var(--rr-color-theme-primary); font-size: 12px;">
+        15% OFF pagando por Transferencia Bancaria
+      </span>
+    </div>
+
+    <!-- Confirmación -->
+    <div id="order-success" class="d-none bg-white border border-success-subtle rounded-3 p-5 text-center mx-auto shadow-sm" style="max-width: 640px;">
+      <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px; font-size: 26px;">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <span class="text-uppercase fw-bold text-success" style="font-size: 12px;">Pedido Demo Confirmado</span>
+      <h2 class="fw-bold mt-1">¡Gracias por tu compra en Miss Wapas!</h2>
+      <p class="text-muted">Número de orden: <strong id="confirmed-order-id" class="text-dark"></strong></p>
+      <div id="confirmed-summary" class="mt-4 bg-light rounded-3 p-3 text-start border" style="font-size: 14px;"></div>
+      <a href="/" class="rr-primary-btn mt-4 d-inline-block">Volver a la Tienda</a>
+    </div>
+
+    <!-- Formulario de Checkout -->
+    <div id="checkout-container" class="row g-4">
+      <div class="col-lg-7">
+        <form id="checkout-form" class="d-flex flex-column gap-4">
+          <div class="bg-white border rounded-3 p-4">
+            <h4 class="fw-bold mb-3">1. Tus Datos</h4>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label class="form-label fw-bold" style="font-size: 12px;">Nombre y Apellido *</label>
+                <input name="fullName" required type="text" placeholder="Ej: Laura Martínez" class="form-control" />
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-bold" style="font-size: 12px;">WhatsApp / Teléfono *</label>
+                <input name="phone" required type="tel" placeholder="Ej: 351 555 1234" class="form-control" />
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-bold" style="font-size: 12px;">Email *</label>
+                <input name="email" required type="email" placeholder="tuemail@ejemplo.com" class="form-control" />
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-bold" style="font-size: 12px;">Provincia / Ciudad *</label>
+                <input name="city" required type="text" placeholder="Ej: Buenos Aires, Córdoba, Rosario..." class="form-control" />
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold" style="font-size: 12px;">Dirección de entrega (Calle, altura, piso/depto) *</label>
+                <input name="address" required type="text" placeholder="Ej: Av. Colón 1450, Piso 4 B" class="form-control" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border rounded-3 p-4">
+            <h4 class="fw-bold mb-3">2. Envío a Todo el País</h4>
+            <div class="d-flex flex-column gap-2" id="shipping-options">
+              {shippingList.map((opt, idx) => (
+                <label class="d-flex align-items-center justify-content-between gap-3 border rounded-3 p-3" style="cursor: pointer;">
+                  <div class="d-flex align-items-center gap-3">
+                    <input type="radio" name="shippingMethod" value={opt.id} data-price={opt.price} checked={idx === 0} />
+                    <div>
+                      <div class="fw-bold" style="font-size: 14px; color: #141414;">{opt.label}</div>
+                      <div class="text-muted" style="font-size: 12px;">{opt.eta}</div>
+                    </div>
+                  </div>
+                  <span class="shipping-price-tag fw-bold" data-base-price={opt.price} style="font-size: 14px;">
+                    {opt.price === 0 ? 'Gratis' : '$' + opt.price.toLocaleString('es-AR')}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div class="bg-white border rounded-3 p-4">
+            <h4 class="fw-bold mb-3">3. Medio de Pago</h4>
+            <div class="d-flex flex-column gap-2">
+              <label class="d-flex align-items-center justify-content-between gap-3 border rounded-3 p-3" style="cursor: pointer;">
+                <div class="d-flex align-items-center gap-3">
+                  <input type="radio" name="paymentMethod" value="transferencia" checked />
+                  <div>
+                    <div class="fw-bold" style="font-size: 14px; color: #141414;">Transferencia Bancaria / Alias</div>
+                    <div class="text-success fw-semibold" style="font-size: 12px;">15% OFF aplicado al instante</div>
+                  </div>
+                </div>
+                <span class="badge bg-success-subtle text-success">-15% OFF</span>
+              </label>
+              <label class="d-flex align-items-center justify-content-between gap-3 border rounded-3 p-3" style="cursor: pointer;">
+                <div class="d-flex align-items-center gap-3">
+                  <input type="radio" name="paymentMethod" value="tarjeta" />
+                  <div>
+                    <div class="fw-bold" style="font-size: 14px; color: #141414;">Tarjeta de Crédito / Débito</div>
+                    <div class="text-muted" style="font-size: 12px;">Hasta 3 cuotas sin interés (precio de lista)</div>
+                  </div>
+                </div>
+                <span class="fw-bold" style="font-size: 12px;">3 cuotas</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" id="confirm-order-btn" class="rr-primary-btn w-100 text-center py-3">
+            Confirmar Pedido (Demo)
+          </button>
+        </form>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="bg-light border rounded-3 p-4 position-sticky" style="top: 90px;">
+          <h4 class="fw-bold mb-3">Resumen de tu Compra</h4>
+          <div id="checkout-items" class="d-flex flex-column gap-2 mb-3"></div>
+          <div class="border-top pt-3 d-flex flex-column gap-2" style="font-size: 14px;">
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Subtotal productos</span>
+              <strong id="co-subtotal">$0</strong>
+            </div>
+            <div id="co-discount-row" class="d-flex justify-content-between text-success">
+              <span>Descuento Transferencia (15%)</span>
+              <strong id="co-discount">-$0</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Envío</span>
+              <strong id="co-shipping">$0</strong>
+            </div>
+            <div class="d-flex justify-content-between border-top pt-2 mt-1" style="font-size: 18px;">
+              <strong>Total a Pagar</strong>
+              <strong id="co-total" style="color: var(--rr-color-theme-primary);">$0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <Footer storeConfig={STORE_CONFIG} />
+  <AiAssistant products={PRODUCTS} agentConfig={AGENT_CONFIG} />
+</Layout>
+
+<script define:vars={{ productsData: PRODUCTS, freeThreshold: STORE_CONFIG.freeShippingThreshold, transferPct: STORE_CONFIG.transferDiscountPercent }}>
+  (function () {
+    const STORAGE_KEY = 'misswapas_cart';
+
+    function formatARS(n) {
+      return '$' + Number(n).toLocaleString('es-AR');
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const addParam = params.get('add');
+    if (addParam) {
+      const p = productsData.find((x) => x.id === addParam);
+      if (p && p.stock) {
+        const cart = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        const ex = cart.find((c) => c.id === addParam);
+        if (ex) ex.qty += 1;
+        else cart.push({ id: addParam, qty: 1 });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+      }
+      window.history.replaceState({}, '', '/pago');
+    }
+
+    function getCart() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').filter((c) => {
+          const p = productsData.find((x) => x.id === c.id);
+          return p && p.stock;
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    function calculateAndRender() {
+      const cart = getCart();
+      const itemsBox = document.getElementById('checkout-items');
+      itemsBox.innerHTML = '';
+
+      let subtotal = 0;
+      cart.forEach((item) => {
+        const p = productsData.find((x) => x.id === item.id);
+        subtotal += p.precio * item.qty;
+
+        const row = document.createElement('div');
+        row.className = 'd-flex align-items-center gap-3 bg-white border rounded-2 p-2';
+        row.innerHTML = `
+          <img src="${p.imagen}" alt="${p.nombre}" class="rounded" style="width: 52px; height: 52px; object-fit: cover;" />
+          <div class="flex-grow-1" style="min-width: 0;">
+            <div class="fw-bold text-truncate" style="font-size: 12px;">${p.nombre}</div>
+            <div class="text-muted" style="font-size: 11px;">Cantidad: ${item.qty}</div>
+          </div>
+          <strong style="font-size: 13px;">${formatARS(p.precio * item.qty)}</strong>
+        `;
+        itemsBox.appendChild(row);
+      });
+
+      if (cart.length === 0) {
+        itemsBox.innerHTML = `
+          <div class="bg-white border rounded-2 p-3 text-center text-muted" style="font-size: 13px;">
+            Tu carrito está vacío. <a href="/#catalogo" class="fw-bold text-decoration-underline" style="color: var(--rr-color-theme-primary);">Volver al catálogo</a>
+          </div>
+        `;
+      }
+
+      const isFreeShipping = subtotal >= freeThreshold;
+      document.querySelectorAll('.shipping-price-tag').forEach((tag) => {
+        const base = Number(tag.getAttribute('data-base-price') || 0);
+        if (base === 0 || isFreeShipping) {
+          tag.textContent = 'Gratis';
+          tag.classList.add('text-success');
+        } else {
+          tag.textContent = formatARS(base);
+          tag.classList.remove('text-success');
+        }
+      });
+
+      const shipInput = document.querySelector('input[name="shippingMethod"]:checked');
+      const shipBase = Number(shipInput?.getAttribute('data-price') || 0);
+      const shippingCost = subtotal === 0 || isFreeShipping ? 0 : shipBase;
+
+      const payMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'transferencia';
+      const discount = payMethod === 'transferencia' ? Math.round(subtotal * (transferPct / 100)) : 0;
+      const total = Math.max(0, subtotal - discount + shippingCost);
+
+      document.getElementById('co-subtotal').textContent = formatARS(subtotal);
+      document.getElementById('co-discount').textContent = '-' + formatARS(discount);
+      document.getElementById('co-discount-row').style.display = discount > 0 ? 'flex' : 'none';
+      document.getElementById('co-shipping').textContent = shippingCost === 0 ? 'Gratis' : formatARS(shippingCost);
+      document.getElementById('co-total').textContent = formatARS(total);
+    }
+
+    document.querySelectorAll('input[name="shippingMethod"], input[name="paymentMethod"]').forEach((el) => {
+      el.addEventListener('change', calculateAndRender);
+    });
+
+    document.getElementById('checkout-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cart = getCart();
+      if (cart.length === 0) {
+        alert('Agregá al menos un producto antes de confirmar.');
+        return;
+      }
+      const formData = new FormData(e.target);
+      const orderId = '#MW-' + Math.floor(1000 + Math.random() * 9000);
+      const totalTxt = document.getElementById('co-total').textContent;
+
+      document.getElementById('confirmed-order-id').textContent = orderId;
+      document.getElementById('confirmed-summary').innerHTML = `
+        <p class="mb-1"><strong>Cliente:</strong> ${formData.get('fullName')}</p>
+        <p class="mb-1"><strong>Destino:</strong> ${formData.get('address')}, ${formData.get('city')}</p>
+        <p class="mb-1"><strong>Medio de pago:</strong> ${formData.get('paymentMethod') === 'transferencia' ? 'Transferencia Bancaria (15% OFF)' : 'Tarjeta (3 cuotas sin interés)'}</p>
+        <p class="mb-0"><strong>Total confirmado:</strong> <strong style="color: var(--rr-color-theme-primary);">${totalTxt}</strong></p>
+      `;
+
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('checkout-container').classList.add('d-none');
+      document.getElementById('order-success').classList.remove('d-none');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    calculateAndRender();
+  })();
+</script>

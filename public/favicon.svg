@@ -1,0 +1,6 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#141414"/>
+  <text x="32" y="42" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="25" font-weight="800" letter-spacing="-1">
+    <tspan fill="#FF6BA6">M</tspan><tspan fill="#FFFFFF">W</tspan>
+  </text>
+</svg>
