@@ -54,13 +54,12 @@ const guides = [
 <Layout title="Miss Wapas — Blanquería & Descanso | Envíos a Todo el País">
   <Header showSearch={true} storeConfig={STORE_CONFIG} />
 
-  <!-- 1. Hero Section 100% estructura Roiser con imagen de fondo completa -->
+  <!-- 1. Hero Section 100% estructura Roiser con textos siempre a la derecha -->
   <section class="hero-section">
     <div class="overlay"></div>
     <div class="container">
-      <div class="row">
-        <div class="col-xl-8"></div>
-        <div class="col-xl-4 col-lg-12">
+      <div class="row justify-content-end">
+        <div class="col-xl-5 col-lg-6 col-md-7 col-sm-9 col-11">
           <div class="hero-content">
             <h4 class="sub-title">Colección Descanso · Envíos a Todo el País</h4>
             <h2 class="title">SUPER COLECCIÓN <br />MISS WAPAS</h2>
@@ -111,43 +110,45 @@ const guides = [
   </section>
   <!-- ./ category-section -->
 
-  <!-- 3. Discount Section 100% estructura Roiser -->
+  <!-- 3. Discount Section responsiva sin solapamientos -->
   <section class="discount-section overflow-hidden pb-100">
-    <div class="row gy-lg-0 gy-4">
-      <div class="col-lg-4 col-md-6">
-        <div class="discount-item item-1">
-          <div class="product-overlay"></div>
-          <div class="shape"><img src="/roiser/img/dis-shpe.png" alt="shape" /></div>
-          <div class="content">
-            <span>15% Off Transferencia</span>
-            <h3 class="title">Almohadas Viscoelásticas <br />4 Densidades</h3>
-            <a href="#catalogo" data-filter-cat="Almohadas Viscoelásticas"><i class="fa-solid fa-plus"></i>Ver Colección</a>
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-xl-4 col-md-6">
+          <div class="discount-item item-1">
+            <div class="product-overlay"></div>
+            <div class="shape"><img src="/roiser/img/dis-shpe.png" alt="shape" /></div>
+            <div class="content">
+              <span>15% Off Transferencia</span>
+              <h3 class="title">Almohadas Viscoelásticas <br />4 Densidades</h3>
+              <a href="#catalogo" data-filter-cat="Almohadas Viscoelásticas"><i class="fa-solid fa-plus"></i>Ver Colección</a>
+            </div>
+            <div class="men"><img src="/images/productos/almohada-visco-equilibrio-media.jpg" alt="Almohadas" /></div>
           </div>
-          <div class="men"><img src="/images/productos/almohada-visco-equilibrio-media.jpg" alt="Almohadas" /></div>
         </div>
-      </div>
-      <div class="col-lg-4 col-md-6">
-        <div class="discount-item">
-          <div class="product-overlay"></div>
-          <div class="shape"><img src="/roiser/img/dis-shpe.png" alt="shape" /></div>
-          <div class="content">
-            <span>1 ½ y 2 Plazas / Queen</span>
-            <h3 class="title">Sábanas Percal 200 <br />y Satén 300 Hilos</h3>
-            <a href="#catalogo" data-filter-cat="Sábanas"><i class="fa-solid fa-plus"></i>Ver Colección</a>
+        <div class="col-xl-4 col-md-6">
+          <div class="discount-item">
+            <div class="product-overlay"></div>
+            <div class="shape"><img src="/roiser/img/dis-shpe.png" alt="shape" /></div>
+            <div class="content">
+              <span>1 ½ y 2 Plazas / Queen</span>
+              <h3 class="title">Sábanas Percal 200 <br />y Satén 300 Hilos</h3>
+              <a href="#catalogo" data-filter-cat="Sábanas"><i class="fa-solid fa-plus"></i>Ver Colección</a>
+            </div>
+            <div class="men"><img src="/images/productos/sabanas-percal-200-2plazas.jpg" alt="Sábanas" /></div>
           </div>
-          <div class="men"><img src="/images/productos/sabanas-percal-200-2plazas.jpg" alt="Sábanas" /></div>
         </div>
-      </div>
-      <div class="col-lg-4 col-md-6">
-        <div class="discount-item">
-          <div class="product-overlay"></div>
-          <div class="shape"><img src="/roiser/img/dis-shpe.png" alt="shape" /></div>
-          <div class="content">
-            <span>Envío Gratis +$120.000</span>
-            <h3 class="title">Acolchados, Nórdicos <br />y Combos Ahorro</h3>
-            <a href="#catalogo" data-filter-cat="Combos / Packs Ahorro"><i class="fa-solid fa-plus"></i>Ver Colección</a>
+        <div class="col-xl-4 col-md-12">
+          <div class="discount-item">
+            <div class="product-overlay"></div>
+            <div class="shape"><img src="/roiser/img/dis-shpe.png" alt="shape" /></div>
+            <div class="content">
+              <span>Envío Gratis +$120.000</span>
+              <h3 class="title">Acolchados, Nórdicos <br />y Combos Ahorro</h3>
+              <a href="#catalogo" data-filter-cat="Combos / Packs Ahorro"><i class="fa-solid fa-plus"></i>Ver Colección</a>
+            </div>
+            <div class="men"><img src="/images/productos/acolchado-plumon-algodon-2plazas.jpg" alt="Acolchados" /></div>
           </div>
-          <div class="men"><img src="/images/productos/acolchado-plumon-algodon-2plazas.jpg" alt="Acolchados" /></div>
         </div>
       </div>
     </div>
@@ -436,9 +437,9 @@ const guides = [
       <div class="section-heading text-center">
         <h2 class="section-title mb-0">Guías para Elegir Mejor</h2>
       </div>
-      <div class="row gy-lg-0 gy-4 justify-content-center">
+      <div class="row g-4 justify-content-center mw-guides-grid">
         {guides.map((g) => (
-          <div class="col-lg-4 col-md-6">
+          <div class="col-xl-4 col-md-6 mw-guide-col">
             <div class="post-card">
               <div class="post-thumb">
                 <img src={g.img} alt={g.title} />
