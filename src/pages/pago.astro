@@ -16,7 +16,7 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
       <div>
         <a href="/" class="fw-bold text-decoration-none" style="font-size: 13px; color: var(--rr-color-theme-primary);">← Seguir viendo el catálogo</a>
         <h1 class="fw-bold mt-2 mb-1" style="font-size: 32px;">Finalizar Compra</h1>
-        <p class="text-muted mb-0" style="font-size: 14px;">Despachamos a todo el país por Andreani y Correo Argentino.</p>
+        <p class="text-muted mb-0" style="font-size: 14px;">Despachamos por Correo Argentino a todo el país y por PedidosYa Envíos en Ciudad de Córdoba.</p>
       </div>
       <span class="badge rounded-pill px-3 py-2" style="background: #f7e9e6; color: var(--rr-color-theme-primary); font-size: 12px;">
         15% OFF pagando por Transferencia Bancaria
@@ -28,7 +28,7 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
       <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px; font-size: 26px;">
         <i class="fa-solid fa-check"></i>
       </div>
-      <span class="text-uppercase fw-bold text-success" style="font-size: 12px;">Pedido Demo Confirmado</span>
+      <span id="confirmed-status-badge" class="text-uppercase fw-bold text-success" style="font-size: 12px;">Pedido Registrado</span>
       <h2 class="fw-bold mt-1">¡Gracias por tu compra en Miss Wapas!</h2>
       <p class="text-muted">Número de orden: <strong id="confirmed-order-id" class="text-dark"></strong></p>
       <div id="confirmed-summary" class="mt-4 bg-light rounded-3 p-3 text-start border" style="font-size: 14px;"></div>
@@ -100,19 +100,19 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
               </label>
               <label class="d-flex align-items-center justify-content-between gap-3 border rounded-3 p-3" style="cursor: pointer;">
                 <div class="d-flex align-items-center gap-3">
-                  <input type="radio" name="paymentMethod" value="tarjeta" />
+                  <input type="radio" name="paymentMethod" value="mercadopago" />
                   <div>
-                    <div class="fw-bold" style="font-size: 14px; color: #141414;">Tarjeta de Crédito / Débito</div>
-                    <div class="text-muted" style="font-size: 12px;">Hasta 3 cuotas sin interés (precio de lista)</div>
+                    <div class="fw-bold" style="font-size: 14px; color: #141414;">Mercado Pago (Tarjeta / Débito / Dinero en cuenta)</div>
+                    <div class="text-muted" style="font-size: 12px;">Pago 100% seguro · Hasta 3 cuotas sin interés</div>
                   </div>
                 </div>
-                <span class="fw-bold" style="font-size: 12px;">3 cuotas</span>
+                <span class="fw-bold" style="font-size: 12px;">Mercado Pago</span>
               </label>
             </div>
           </div>
 
           <button type="submit" id="confirm-order-btn" class="rr-primary-btn w-100 text-center py-3">
-            Confirmar Pedido (Demo)
+            Finalizar Compra
           </button>
         </form>
       </div>
@@ -243,29 +243,104 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
       el.addEventListener('change', calculateAndRender);
     });
 
-    document.getElementById('checkout-form')?.addEventListener('submit', (e) => {
+    const returnOrder = params.get('order');
+    const returnStatus = params.get('status');
+    if (returnOrder && returnStatus) {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('checkout-container').classList.add('d-none');
+      document.getElementById('order-success').classList.remove('d-none');
+      document.getElementById('confirmed-order-id').textContent = returnOrder;
+      const badge = document.getElementById('confirmed-status-badge');
+      if (badge) {
+        badge.textContent = returnStatus === 'approved' ? 'Pago Aprobado por Mercado Pago' : 'Pago en Proceso';
+      }
+      document.getElementById('confirmed-summary').innerHTML = `
+        <p class="mb-1"><strong>Estado:</strong> ${returnStatus === 'approved' ? 'Aprobado' : 'Pendiente de confirmación'}</p>
+        <p class="mb-0 text-muted">Vas a recibir la confirmación y todo el seguimiento de tu envío directamente por WhatsApp.</p>
+      `;
+    }
+
+    document.getElementById('checkout-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const cart = getCart();
       if (cart.length === 0) {
         alert('Agregá al menos un producto antes de confirmar.');
         return;
       }
-      const formData = new FormData(e.target);
-      const orderId = '#MW-' + Math.floor(1000 + Math.random() * 9000);
-      const totalTxt = document.getElementById('co-total').textContent;
+      const btn = document.getElementById('confirm-order-btn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Procesando pedido...';
 
-      document.getElementById('confirmed-order-id').textContent = orderId;
-      document.getElementById('confirmed-summary').innerHTML = `
-        <p class="mb-1"><strong>Cliente:</strong> ${formData.get('fullName')}</p>
-        <p class="mb-1"><strong>Destino:</strong> ${formData.get('address')}, ${formData.get('city')}</p>
-        <p class="mb-1"><strong>Medio de pago:</strong> ${formData.get('paymentMethod') === 'transferencia' ? 'Transferencia Bancaria (15% OFF)' : 'Tarjeta (3 cuotas sin interés)'}</p>
-        <p class="mb-0"><strong>Total confirmado:</strong> <strong style="color: var(--rr-color-theme-primary);">${totalTxt}</strong></p>
-      `;
+      try {
+        const formData = new FormData(e.target);
+        const shipRadio = document.querySelector('input[name="shippingMethod"]:checked');
+        const shipLabel = shipRadio?.closest('label')?.querySelector('.fw-bold')?.textContent?.trim() || 'Correo Argentino';
+        const subtotal = cart.reduce((acc, item) => {
+          const p = productsData.find((x) => x.id === item.id);
+          return acc + (p ? p.precio * item.qty : 0);
+        }, 0);
+        const shipBase = Number(shipRadio?.getAttribute('data-price') || 0);
+        const shippingCost = subtotal >= freeThreshold ? 0 : shipBase;
+        const paymentMethod = formData.get('paymentMethod') || 'transferencia';
 
-      localStorage.removeItem(STORAGE_KEY);
-      document.getElementById('checkout-container').classList.add('d-none');
-      document.getElementById('order-success').classList.remove('d-none');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerName: formData.get('fullName'),
+            customerPhone: formData.get('phone'),
+            customerEmail: formData.get('email'),
+            shippingCity: formData.get('city'),
+            shippingAddress: formData.get('address'),
+            shippingMethod: shipLabel,
+            shippingCost,
+            paymentMethod,
+            items: cart.map((c) => ({ id: c.id, qty: c.qty })),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'No se pudo registrar el pedido.');
+        }
+
+        const order = data.order;
+        if (paymentMethod === 'mercadopago' && data.mercadopago?.initPoint) {
+          localStorage.removeItem(STORAGE_KEY);
+          window.location.href = data.mercadopago.initPoint;
+          return;
+        }
+
+        const bankHtml = data.transferBank
+          ? `<hr class="my-2" />
+             <p class="mb-1"><strong>Datos para transferir (15% OFF):</strong></p>
+             <p class="mb-1">Alias: <strong>${data.transferBank.alias || 'MISS.WAPAS.OK'}</strong>${data.transferBank.cbu ? ` · CBU: ${data.transferBank.cbu}` : ''}</p>
+             ${data.transferBank.holder ? `<p class="mb-0 text-muted">Titular: ${data.transferBank.holder}${data.transferBank.bank ? ` (${data.transferBank.bank})` : ''}</p>` : ''}`
+          : '';
+
+        const mpPendingNote = paymentMethod === 'mercadopago' && !data.mercadopago?.initPoint
+          ? `<p class="mb-1 text-warning-emphasis"><strong>Mercado Pago:</strong> tu pedido quedó registrado; el link de pago se activará automáticamente en cuanto se carguen las credenciales de Mercado Pago en Ariel.</p>`
+          : '';
+
+        document.getElementById('confirmed-order-id').textContent = order.orderNumber;
+        document.getElementById('confirmed-summary').innerHTML = `
+          <p class="mb-1"><strong>Cliente:</strong> ${order.customerName} (+${order.customerPhone})</p>
+          <p class="mb-1"><strong>Destino:</strong> ${order.shippingAddress}, ${order.shippingCity}</p>
+          <p class="mb-1"><strong>Total:</strong> <strong style="color: var(--rr-color-theme-primary);">${formatARS(order.total)}</strong></p>
+          ${mpPendingNote}
+          ${bankHtml}
+          <p class="mt-2 mb-0 text-muted">Te vamos a ir avisando por WhatsApp cada etapa de tu compra y envío.</p>
+        `;
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById('checkout-container').classList.add('d-none');
+        document.getElementById('order-success').classList.remove('d-none');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        alert(err.message || 'Ocurrió un error al procesar tu pedido.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
     });
 
     calculateAndRender();
