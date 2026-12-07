@@ -101,9 +101,10 @@ ${customRules}
 
 ENVÍOS, PAGOS Y CONFIANZA OFICIALES:
 - Modalidad: Tienda online en Argentina con envíos a todo el país (sin showroom físico).
-- Correos: Correo Argentino para todo el país e interior de Córdoba, y PedidosYa Envíos para entregas en Ciudad de Córdoba.
-- Pago al recibir (Contrareembolso): Si el cliente tiene dudas o prefiere no pagar el producto por adelantado, puede elegir **Pago al Recibir (Contrareembolso)**: solo abona el costo del envío ahora para despachar y paga el 100% de los productos recién cuando recibe el paquete en su domicilio o sucursal.
-- Otros medios de pago: **Mercado Pago** (tarjetas de crédito/débito y dinero en cuenta, hasta 3 cuotas sin interés con Compra Protegida) y **Transferencia Bancaria** (${discountPct}% OFF). Envío gratis a todo el país desde $${Number(freeShip).toLocaleString('es-AR')} (en pagos completos).
+- Correos: Correo Argentino para todo el país e interior de Córdoba, y PedidosYa Envíos para entregas en Ciudad de Córdoba. Envío gratis a todo el país desde $${Number(freeShip).toLocaleString('es-AR')}.
+- Medios de pago:
+  1) **Mercado Pago (Compra Protegida · Hasta 3 cuotas sin interés):** se paga en el sitio oficial de Mercado Pago con tarjeta de crédito en cuotas, débito o dinero en cuenta. Pagando con la sesión iniciada en tu cuenta de Mercado Pago contás con **Compra Protegida oficial** (si el pedido no llega o tiene algún problema, podés reclamar hasta 28 días desde tu app de Mercado Pago y te devuelven el dinero).
+  2) **Transferencia Bancaria:** ${discountPct}% OFF aplicado al instante.
 - Seguimiento paso a paso por WhatsApp: Al confirmar la compra, el cliente recibe automáticamente un **WhatsApp de bienvenida** con su número de pedido; cuando se despacha recibe el **código o link de seguimiento**; cuando el paquete está en reparto recibe un **aviso de que el pedido está cerca**; y recibe confirmación cuando el pedido es **entregado**.
 - Políticas de cambios y devoluciones configuradas en /como-comprar:
   Cambios: ${(storeConfig.exchangesPolicy || []).join(' ')}
@@ -179,7 +180,7 @@ function runLocalAgent(messages, storeData) {
   const asksDifference = /(diferencia|compar|cual conviene|mejor entre|vs|versus)/.test(norm);
   const asksCombo = /(combo|pack|cama lista|ahorro|oferta|descuento)/.test(norm);
   const asksShipping = /(envio|pais|correo|andreani|pedidosya|retiro|sucursal|demora|cuotas|transferencia)/.test(norm);
-  const asksTrustOrCod = /(contrareembolso|contra reembolso|contraentrega|contra entrega|al recibir|cuando llegue|confianza|estafa|seguro|segura|miedo|whatsapp|seguimiento|tracking|rastreo)/.test(norm);
+  const asksTrustOrMp = /(compra protegida|mercado pago|mercadopago|contrareembolso|contra reembolso|confianza|estafa|seguro|segura|miedo|whatsapp|seguimiento|tracking|rastreo)/.test(norm);
   const asksBuySteps = /(como comprar|proceso de compra|como hago para comprar|pasos para comprar)/.test(norm);
   const asksExchanges = /(cambio|cambiar)/.test(norm);
   const asksReturns = /(devolucion|devolver|reintegro|garantia|arrepentimiento)/.test(norm);
@@ -336,9 +337,9 @@ function runLocalAgent(messages, storeData) {
     };
   }
 
-  if (asksTrustOrCod) {
+  if (asksTrustOrMp) {
     return {
-      reply: `En **Miss Wapas** comprás con total tranquilidad:\n• **Pago al recibir (Contrareembolso):** si preferís pagar el producto cuando lo tenés en mano, podés elegir **Contrareembolso** en /pago. **Solo abonás el costo del envío ahora** para despachar y pagás el total de los productos recién al recibirlos (Correo Argentino en todo el país e interior, o PedidosYa Envíos en Ciudad de Córdoba).\n• **Seguimiento automático por WhatsApp:** apenas comprás recibís un **WhatsApp de bienvenida** con tu Nº de pedido; al despachar te mandamos el **código/link de seguimiento**; te avisamos cuando tu pedido está **cerca / en reparto** y te confirmamos cuando es **entregado**.\n• También podés pagar con **Mercado Pago** (Compra Protegida, hasta 3 cuotas sin interés) o **Transferencia Bancaria** (${discountPct}% OFF).\n\n¿Querés que te ayude a elegir un producto o te llevo directo a /pago?`,
+      reply: `En **Miss Wapas** comprás con total respaldo:\n• **Compra Protegida de Mercado Pago:** pagando desde tu cuenta de Mercado Pago (crédito en hasta **3 cuotas sin interés**, débito o dinero en cuenta) en el sitio oficial de MP, tu dinero queda cubierto hasta **28 días**: si el pedido no llega o tiene algún problema, Mercado Pago te devuelve el 100%.\n• **Seguimiento automático por WhatsApp:** apenas comprás recibís un **WhatsApp de bienvenida** con tu Nº de pedido; al despachar te enviamos el **código o link de seguimiento** (Correo Argentino / PedidosYa); te avisamos cuando tu pedido está **cerca / en reparto** y te confirmamos cuando es **entregado**.\n• También tenés **${discountPct}% OFF pagando por Transferencia Bancaria**.\n\n¿Querés que te ayude a elegir un producto o te llevo directo a /pago?`,
       recommendedIds: [],
       action: null,
       mode: 'local',
@@ -349,7 +350,7 @@ function runLocalAgent(messages, storeData) {
   if (asksShipping) {
     const rates = Object.values(storeConfig.shippingRates || {});
     return {
-      reply: `Hacemos envíos a **todo el país** por **Correo Argentino** (y **PedidosYa Envíos** en Ciudad de Córdoba):\n${rates.map((r) => `• **${r.label}:** ${formatARS(r.price)} (${r.eta})`).join('\n')}\n\n• **Envío GRATIS** desde **${formatARS(freeShip)}** en pagos completos.\n• **Pago al recibir (Contrareembolso):** solo abonás el envío ahora y pagás los productos al recibir.\n• **Seguimiento por WhatsApp:** te avisamos al comprar, al despachar con tu código, cuando está en reparto y cuando se entrega.`,
+      reply: `Hacemos envíos a **todo el país** por **Correo Argentino** (y **PedidosYa Envíos** en Ciudad de Córdoba):\n${rates.map((r) => `• **${r.label}:** ${formatARS(r.price)} (${r.eta})`).join('\n')}\n\n• **Envío GRATIS** desde **${formatARS(freeShip)}**.\n• **Mercado Pago (Compra Protegida · hasta 3 cuotas sin interés)** o **${discountPct}% OFF por Transferencia**.\n• **Seguimiento por WhatsApp:** te avisamos al comprar, al despachar con tu código, cuando está en reparto y cuando se entrega.`,
       recommendedIds: [],
       action: null,
       mode: 'local',

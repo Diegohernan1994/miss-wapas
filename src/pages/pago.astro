@@ -90,17 +90,17 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
             <div class="d-flex flex-column gap-2">
               <label class="d-flex align-items-center justify-content-between gap-3 border rounded-3 p-3" style="cursor: pointer;">
                 <div class="d-flex align-items-center gap-3">
-                  <input type="radio" name="paymentMethod" value="contrareembolso" />
+                  <input type="radio" name="paymentMethod" value="mercadopago" checked />
                   <div>
-                    <div class="fw-bold" style="font-size: 14px; color: #141414;">Pago al Recibir (Contrareembolso Correo Argentino / PedidosYa)</div>
-                    <div class="text-muted" style="font-size: 12px;">Solo pagás el envío hoy para despachar · Abonás los productos al recibir</div>
+                    <div class="fw-bold" style="font-size: 14px; color: #141414;">Mercado Pago (Compra Protegida · Hasta 3 cuotas sin interés)</div>
+                    <div class="text-muted" style="font-size: 12px;">Pagás en el sitio oficial de Mercado Pago con crédito, débito o dinero en cuenta. Iniciando sesión en tu cuenta MP contás con Compra Protegida hasta 28 días.</div>
                   </div>
                 </div>
-                <span class="badge bg-dark text-white">Solo envío hoy</span>
+                <span class="badge bg-primary-subtle text-primary">Compra Protegida</span>
               </label>
               <label class="d-flex align-items-center justify-content-between gap-3 border rounded-3 p-3" style="cursor: pointer;">
                 <div class="d-flex align-items-center gap-3">
-                  <input type="radio" name="paymentMethod" value="transferencia" checked />
+                  <input type="radio" name="paymentMethod" value="transferencia" />
                   <div>
                     <div class="fw-bold" style="font-size: 14px; color: #141414;">Transferencia Bancaria / Alias</div>
                     <div class="text-success fw-semibold" style="font-size: 12px;">15% OFF aplicado al instante</div>
@@ -108,22 +108,12 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
                 </div>
                 <span class="badge bg-success-subtle text-success">-15% OFF</span>
               </label>
-              <label class="d-flex align-items-center justify-content-between gap-3 border rounded-3 p-3" style="cursor: pointer;">
-                <div class="d-flex align-items-center gap-3">
-                  <input type="radio" name="paymentMethod" value="mercadopago" />
-                  <div>
-                    <div class="fw-bold" style="font-size: 14px; color: #141414;">Mercado Pago (Tarjeta / Débito / Dinero en cuenta)</div>
-                    <div class="text-muted" style="font-size: 12px;">Pago 100% seguro · Hasta 3 cuotas sin interés</div>
-                  </div>
-                </div>
-                <span class="fw-bold" style="font-size: 12px;">Mercado Pago</span>
-              </label>
             </div>
           </div>
 
           <div class="bg-light border rounded-3 p-3 d-flex flex-column gap-1" style="font-size: 13px;">
-            <div class="fw-bold text-dark"><i class="fa-brands fa-whatsapp me-1 text-success"></i> Compra protegida con seguimiento por WhatsApp</div>
-            <div class="text-muted">Al confirmar recibís tu Nº de pedido por WhatsApp, el código de seguimiento al despachar, aviso cuando está en reparto y confirmación al entregarse.</div>
+            <div class="fw-bold text-dark"><i class="fa-brands fa-whatsapp me-1 text-success"></i> Compra protegida + seguimiento automático por WhatsApp</div>
+            <div class="text-muted">Al comprar recibís un WhatsApp de bienvenida con tu Nº de pedido, luego el código o link de seguimiento al despachar (Correo Argentino / PedidosYa), aviso cuando está en reparto y confirmación al entregarse.</div>
           </div>
 
           <button type="submit" id="confirm-order-btn" class="rr-primary-btn w-100 text-center py-3">
@@ -150,12 +140,8 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
               <strong id="co-shipping">$0</strong>
             </div>
             <div class="d-flex justify-content-between border-top pt-2 mt-1" style="font-size: 18px;">
-              <strong id="co-total-label">Total a Pagar</strong>
+              <strong>Total a Pagar</strong>
               <strong id="co-total" style="color: var(--rr-color-theme-primary);">$0</strong>
-            </div>
-            <div id="co-cod-row" class="d-none justify-content-between text-dark pt-1" style="font-size: 13px;">
-              <span>Saldo a pagar al recibir (Contrareembolso)</span>
-              <strong id="co-cod-balance">$0</strong>
             </div>
           </div>
         </div>
@@ -247,30 +233,15 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
       const shipBase = Number(shipInput?.getAttribute('data-price') || 0);
       const shippingCost = subtotal === 0 || isFreeShipping ? 0 : shipBase;
 
-      const payMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'transferencia';
+      const payMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'mercadopago';
       const discount = payMethod === 'transferencia' ? Math.round(subtotal * (transferPct / 100)) : 0;
-      const effectiveShipping = payMethod === 'contrareembolso' ? (shipBase > 0 ? shipBase : 8500) : shippingCost;
-      const total = Math.max(0, subtotal - discount + effectiveShipping);
+      const total = Math.max(0, subtotal - discount + shippingCost);
 
       document.getElementById('co-subtotal').textContent = formatARS(subtotal);
       document.getElementById('co-discount').textContent = '-' + formatARS(discount);
       document.getElementById('co-discount-row').style.display = discount > 0 ? 'flex' : 'none';
-      document.getElementById('co-shipping').textContent = effectiveShipping === 0 ? 'Gratis' : formatARS(effectiveShipping);
-
-      const codRow = document.getElementById('co-cod-row');
-      const totalLabel = document.getElementById('co-total-label');
-      if (payMethod === 'contrareembolso') {
-        totalLabel.textContent = 'Abonás hoy (solo envío)';
-        document.getElementById('co-total').textContent = formatARS(effectiveShipping);
-        document.getElementById('co-cod-balance').textContent = formatARS(subtotal);
-        codRow.classList.remove('d-none');
-        codRow.classList.add('d-flex');
-      } else {
-        totalLabel.textContent = 'Total a Pagar';
-        document.getElementById('co-total').textContent = formatARS(total);
-        codRow.classList.add('d-none');
-        codRow.classList.remove('d-flex');
-      }
+      document.getElementById('co-shipping').textContent = shippingCost === 0 ? 'Gratis' : formatARS(shippingCost);
+      document.getElementById('co-total').textContent = formatARS(total);
     }
 
     document.querySelectorAll('input[name="shippingMethod"], input[name="paymentMethod"]').forEach((el) => {
@@ -339,17 +310,11 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
         }
 
         const order = data.order;
-        if ((paymentMethod === 'mercadopago' || paymentMethod === 'contrareembolso') && data.mercadopago?.initPoint) {
+        if (paymentMethod === 'mercadopago' && data.mercadopago?.initPoint) {
           localStorage.removeItem(STORAGE_KEY);
           window.location.href = data.mercadopago.initPoint;
           return;
         }
-
-        const codSummaryHtml = paymentMethod === 'contrareembolso'
-          ? `<p class="mb-1"><strong>Modalidad:</strong> Pago al Recibir (Contrareembolso)</p>
-             <p class="mb-1"><strong>Seña de envío hoy:</strong> ${formatARS(order.depositAmount || order.shippingCost)}</p>
-             <p class="mb-1"><strong>Saldo a pagar al recibir el pedido:</strong> <strong>${formatARS(order.codBalance || order.subtotal)}</strong></p>`
-          : `<p class="mb-1"><strong>Total:</strong> <strong style="color: var(--rr-color-theme-primary);">${formatARS(order.total)}</strong></p>`;
 
         const bankHtml = data.transferBank
           ? `<hr class="my-2" />
@@ -358,7 +323,7 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
              ${data.transferBank.holder ? `<p class="mb-0 text-muted">Titular: ${data.transferBank.holder}${data.transferBank.bank ? ` (${data.transferBank.bank})` : ''}</p>` : ''}`
           : '';
 
-        const mpPendingNote = (paymentMethod === 'mercadopago' || paymentMethod === 'contrareembolso') && !data.mercadopago?.initPoint
+        const mpPendingNote = paymentMethod === 'mercadopago' && !data.mercadopago?.initPoint
           ? `<p class="mb-1 text-warning-emphasis"><strong>Mercado Pago:</strong> tu pedido quedó registrado; el link de pago se activará automáticamente en cuanto se carguen las credenciales de Mercado Pago en Ariel.</p>`
           : '';
 
@@ -366,7 +331,7 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
         document.getElementById('confirmed-summary').innerHTML = `
           <p class="mb-1"><strong>Cliente:</strong> ${order.customerName} (+${order.customerPhone})</p>
           <p class="mb-1"><strong>Destino:</strong> ${order.shippingAddress}, ${order.shippingCity}</p>
-          ${codSummaryHtml}
+          <p class="mb-1"><strong>Total:</strong> <strong style="color: var(--rr-color-theme-primary);">${formatARS(order.total)}</strong></p>
           ${mpPendingNote}
           ${bankHtml}
           <p class="mt-2 mb-0 text-muted">Te vamos a ir avisando por WhatsApp cada etapa de tu compra y envío.</p>

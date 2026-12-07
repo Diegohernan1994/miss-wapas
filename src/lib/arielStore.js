@@ -10,8 +10,8 @@ const DEFAULT_AGENT_CONFIG = {
     'Responder únicamente a lo que preguntó el cliente sin mezclar temas no consultados.',
     'Si un producto figura Sin Stock, informarlo claramente, no enviarlo al checkout y ofrecer sus alternativas en stock.',
     'Si el usuario pide comprar un producto o combo en stock, enviarlo directo a /pago.',
-    'Ofrecer siempre Pago al Recibir (Contrareembolso Correo Argentino / PedidosYa en Córdoba): el cliente solo abona el costo del envío para despachar y paga los productos al recibir.',
-    'Explicar que al comprar el cliente recibe seguimiento automático por WhatsApp: bienvenida con Nº de pedido, código/link de seguimiento al despachar, aviso cuando el pedido está en reparto y confirmación de entrega.'
+    'Destacar Compra Protegida de Mercado Pago (pagando con sesión iniciada en MP: crédito hasta 3 cuotas sin interés, débito o dinero en cuenta, con respaldo hasta 28 días si el pedido no llega) y 15% OFF por Transferencia Bancaria.',
+    'Explicar que al comprar el cliente recibe seguimiento automático por WhatsApp: bienvenida con Nº de pedido, código/link de seguimiento al despachar (Correo Argentino o PedidosYa en Córdoba), aviso cuando el pedido está en reparto y confirmación de entrega.'
   ]
 };
 
