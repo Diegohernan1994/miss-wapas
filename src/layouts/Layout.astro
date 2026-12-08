@@ -346,6 +346,24 @@ const { title = 'Miss Wapas — Blanquería & Descanso | Envíos a Todo el País
           grid-template-columns: 1fr !important;
         }
       }
+      @media (max-width: 991px) {
+        #footer.footer-section,
+        #footer .copyright-area {
+          background-color: var(--rr-color-grey-1) !important;
+        }
+        #footer .footer-items {
+          margin-bottom: 28px !important;
+        }
+        #footer .footer-widget-wrap {
+          padding-bottom: 16px !important;
+        }
+        #footer .footer-widget {
+          margin-bottom: 24px !important;
+        }
+        #footer .footer-widget-wrap > div:last-child .footer-widget {
+          margin-bottom: 0 !important;
+        }
+      }
       @media (max-width: 767px) {
         .blog-section.pb-100 {
           padding-bottom: 32px !important;
@@ -356,6 +374,10 @@ const { title = 'Miss Wapas — Blanquería & Descanso | Envíos a Todo el País
         .footer-items {
           padding: 22px 20px !important;
           margin-top: 0 !important;
+        }
+        #footer .copyright-content {
+          padding: 18px 0 88px 0 !important;
+          row-gap: 10px !important;
         }
       }
       /* Guías: en pantallas angostas mostrar solo 2 tarjetas amplias sin apretar */
