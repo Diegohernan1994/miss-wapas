@@ -131,8 +131,14 @@ const { storeConfig: STORE_CONFIG, products: PRODUCTS, agentConfig: AGENT_CONFIG
                   <textarea name="description" rows="3" required placeholder="Describí brevemente el problema o falla detectada..." class="form-control"></textarea>
                 </div>
                 <div>
-                  <label class="form-label fw-bold" style="font-size: 12px;">Fotos del producto (hasta 4 imágenes JPG/PNG/WebP)</label>
-                  <input id="claim-photos-input" type="file" accept="image/*" multiple class="form-control" />
+                  <label for="claim-photos-btn" class="form-label fw-bold" style="font-size: 12px;">Fotos del producto (hasta 4 imágenes JPG/PNG/WebP)</label>
+                  <input id="claim-photos-input" type="file" accept="image/*" multiple class="d-none" />
+                  <div class="d-flex flex-wrap align-items-center gap-2 border rounded-2 p-2 bg-white">
+                    <button id="claim-photos-btn" type="button" onclick="document.getElementById('claim-photos-input').click()" class="btn btn-light border btn-sm fw-semibold px-3">
+                      <i class="fa-solid fa-camera me-1"></i> Elegir fotos
+                    </button>
+                    <span id="claim-photos-status" class="text-muted" style="font-size: 13px;">Ningún archivo seleccionado</span>
+                  </div>
                   <div id="claim-photos-preview" class="d-flex flex-wrap gap-2 mt-2"></div>
                 </div>
                 <button id="btn-submit-claim" type="submit" class="rr-primary-btn w-100 text-center py-2.5">Enviar reporte con fotos</button>
@@ -506,8 +512,19 @@ const { storeConfig: STORE_CONFIG, products: PRODUCTS, agentConfig: AGENT_CONFIG
 
     document.getElementById('claim-photos-input')?.addEventListener('change', (ev) => {
       const box = document.getElementById('claim-photos-preview');
+      const statusEl = document.getElementById('claim-photos-status');
       box.innerHTML = '';
-      const files = Array.from(ev.target.files || []).slice(0, 4);
+      const allFiles = Array.from(ev.target.files || []);
+      const files = allFiles.slice(0, 4);
+      if (statusEl) {
+        if (files.length === 0) {
+          statusEl.textContent = 'Ningún archivo seleccionado';
+        } else if (files.length === 1) {
+          statusEl.textContent = `1 foto seleccionada: ${files[0].name}`;
+        } else {
+          statusEl.textContent = `${files.length} fotos seleccionadas${allFiles.length > 4 ? ' (máximo 4)' : ''}`;
+        }
+      }
       files.forEach((f) => {
         const img = document.createElement('img');
         img.src = URL.createObjectURL(f);
@@ -545,6 +562,8 @@ const { storeConfig: STORE_CONFIG, products: PRODUCTS, agentConfig: AGENT_CONFIG
         if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudo enviar el reporte.');
         e.target.reset();
         document.getElementById('claim-photos-preview').innerHTML = '';
+        const statusEl = document.getElementById('claim-photos-status');
+        if (statusEl) statusEl.textContent = 'Ningún archivo seleccionado';
         msg.textContent = 'Reporte enviado correctamente. Ya avisamos al equipo de Miss Wapas.';
         msg.className = 'alert alert-success py-2';
         loadAccount();
