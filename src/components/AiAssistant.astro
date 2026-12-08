@@ -63,25 +63,50 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     </div>
   </div>
 
+  <!-- Estado de voz -->
+  <div id="ai-voice-status" class="d-none px-3 py-1 border-top bg-light text-muted" style="font-size: 11px;"></div>
+
   <!-- Input -->
   <form id="ai-form" class="p-2 bg-white border-top d-flex align-items-center gap-2">
     <input
       id="ai-input"
       type="text"
       autocomplete="off"
-      placeholder="Escribí tu consulta o qué querés pedir..."
+      placeholder="Escribí o dictá tu consulta..."
       class="form-control form-control-sm"
     />
+    <button
+      type="button"
+      id="ai-mic"
+      class="btn btn-sm btn-outline-secondary d-none"
+      title="Consultar por voz"
+      aria-label="Consultar por voz"
+      style="flex-shrink: 0;"
+    >
+      <i class="fa-solid fa-microphone"></i>
+    </button>
     <button
       type="submit"
       id="ai-send"
       class="btn btn-sm text-white px-3 fw-bold"
-      style="background: var(--rr-color-theme-primary);"
+      style="background: var(--rr-color-theme-primary); flex-shrink: 0;"
+      aria-label="Enviar consulta"
     >
       <i class="fa-solid fa-paper-plane"></i>
     </button>
   </form>
 </div>
+
+<style>
+  @keyframes aiMicPulse {
+    0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(220, 53, 69, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+  }
+  .ai-mic-listening {
+    animation: aiMicPulse 1.3s infinite;
+  }
+</style>
 
 <script define:vars={{ catalogProducts: PRODUCTS }}>
   (function () {
@@ -90,9 +115,120 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     const closeBtn = document.getElementById('ai-close');
     const form = document.getElementById('ai-form');
     const input = document.getElementById('ai-input');
+    const micBtn = document.getElementById('ai-mic');
+    const voiceStatus = document.getElementById('ai-voice-status');
     const messagesBox = document.getElementById('ai-messages');
 
     const history = [];
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    let voiceTranscript = '';
+    const defaultPlaceholder = input?.getAttribute('placeholder') || 'Escribí o dictá tu consulta...';
+
+    function setVoiceStatus(text, isError = false) {
+      if (!voiceStatus) return;
+      if (!text) {
+        voiceStatus.classList.add('d-none');
+        voiceStatus.textContent = '';
+        return;
+      }
+      voiceStatus.textContent = text;
+      voiceStatus.className = `px-3 py-1 border-top ${isError ? 'bg-danger-subtle text-danger' : 'bg-light text-muted'}`;
+      voiceStatus.style.fontSize = '11px';
+    }
+
+    function setMicUi(listening) {
+      isListening = listening;
+      if (!micBtn) return;
+      if (listening) {
+        micBtn.classList.remove('btn-outline-secondary');
+        micBtn.classList.add('btn-danger', 'ai-mic-listening');
+        micBtn.innerHTML = '<i class="fa-solid fa-stop"></i>';
+        micBtn.setAttribute('title', 'Detener grabación');
+        micBtn.setAttribute('aria-label', 'Detener grabación');
+        if (input) input.placeholder = 'Escuchando... hablá tu consulta';
+        setVoiceStatus('Escuchando en español... hablá tu consulta.');
+      } else {
+        micBtn.classList.remove('btn-danger', 'ai-mic-listening');
+        micBtn.classList.add('btn-outline-secondary');
+        micBtn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+        micBtn.setAttribute('title', 'Consultar por voz');
+        micBtn.setAttribute('aria-label', 'Consultar por voz');
+        if (input) input.placeholder = defaultPlaceholder;
+      }
+    }
+
+    if (SpeechRecognitionAPI && micBtn) {
+      micBtn.classList.remove('d-none');
+      recognition = new SpeechRecognitionAPI();
+      recognition.lang = 'es-AR';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        voiceTranscript = '';
+        setMicUi(true);
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        let finalText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const chunk = event.results[i][0]?.transcript || '';
+          if (event.results[i].isFinal) finalText += chunk;
+          else interim += chunk;
+        }
+        if (finalText) voiceTranscript = (voiceTranscript + ' ' + finalText).trim();
+        const preview = (voiceTranscript + ' ' + interim).trim();
+        if (input && preview) input.value = preview;
+      };
+
+      recognition.onerror = (event) => {
+        const err = event?.error || '';
+        setMicUi(false);
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          setVoiceStatus('Permití el acceso al micrófono en tu navegador para consultar por voz.', true);
+        } else if (err === 'no-speech') {
+          setVoiceStatus('No escuché ninguna consulta. Tocá el micrófono y probá de nuevo.', true);
+        } else if (err === 'audio-capture') {
+          setVoiceStatus('No se detectó un micrófono disponible en este dispositivo.', true);
+        } else if (err !== 'aborted') {
+          setVoiceStatus('No pude iniciar el micrófono. Podés escribir tu consulta normalmente.', true);
+        }
+      };
+
+      recognition.onend = () => {
+        const textToSend = (voiceTranscript || input?.value || '').trim();
+        const hadListening = isListening;
+        setMicUi(false);
+        if (hadListening && textToSend) {
+          setVoiceStatus('');
+          if (input) input.value = '';
+          voiceTranscript = '';
+          sendMessage(textToSend);
+        } else if (hadListening) {
+          setVoiceStatus('');
+        }
+      };
+
+      micBtn.addEventListener('click', () => {
+        if (!recognition) return;
+        if (isListening) {
+          try {
+            recognition.stop();
+          } catch {}
+          return;
+        }
+        setVoiceStatus('');
+        try {
+          recognition.start();
+        } catch {
+          setVoiceStatus('No pude activar el micrófono en este momento.', true);
+        }
+      });
+    }
 
     window.openMissWapasAI = function (prefill) {
       drawer.classList.remove('d-none');
@@ -111,6 +247,13 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     });
 
     closeBtn?.addEventListener('click', () => {
+      if (isListening && recognition) {
+        try {
+          recognition.abort();
+        } catch {}
+        setMicUi(false);
+        setVoiceStatus('');
+      }
       drawer.classList.add('d-none');
       drawer.classList.remove('d-flex');
     });
