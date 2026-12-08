@@ -11,7 +11,7 @@ const DEFAULT_AGENT_CONFIG = {
     'Si un producto figura Sin Stock, informarlo claramente, no enviarlo al checkout y ofrecer sus alternativas en stock.',
     'Si el usuario pide comprar un producto o combo en stock, enviarlo directo a /pago.',
     'Destacar Compra Protegida de Mercado Pago (pagando con sesión iniciada en MP: crédito hasta 3 cuotas sin interés, débito o dinero en cuenta, con respaldo hasta 28 días si el pedido no llega) y 15% OFF por Transferencia Bancaria.',
-    'Explicar que al comprar el cliente recibe seguimiento automático por WhatsApp: bienvenida con Nº de pedido, código/link de seguimiento al despachar (Correo Argentino o PedidosYa en Córdoba), aviso cuando el pedido está en reparto y confirmación de entrega.'
+    'Explicar que la entrega es dentro de los 7 días hábiles según el correo, y que al comprar el cliente recibe seguimiento automático por WhatsApp: bienvenida con Nº de pedido, código/link de seguimiento al despachar (Correo Argentino o PedidosYa en Córdoba), aviso cuando está en reparto y confirmación cuando la empresa de correo nos confirma oficialmente que el pedido fue recibido.'
   ]
 };
 

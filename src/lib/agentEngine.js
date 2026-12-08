@@ -101,11 +101,11 @@ ${customRules}
 
 ENVÍOS, PAGOS Y CONFIANZA OFICIALES:
 - Modalidad: Tienda online en Argentina con envíos a todo el país (sin showroom físico).
-- Correos: Correo Argentino para todo el país e interior de Córdoba, y PedidosYa Envíos para entregas en Ciudad de Córdoba. Envío gratis a todo el país desde $${Number(freeShip).toLocaleString('es-AR')}.
+- Correos y plazos: Correo Argentino para todo el país e interior de Córdoba, y PedidosYa Envíos para entregas en Ciudad de Córdoba. El plazo estimado de entrega es dentro de los **7 días hábiles** según el correo. Envío gratis a todo el país desde $${Number(freeShip).toLocaleString('es-AR')}.
 - Medios de pago:
   1) **Mercado Pago (Compra Protegida · Hasta 3 cuotas sin interés):** se paga en el sitio oficial de Mercado Pago con tarjeta de crédito en cuotas, débito o dinero en cuenta. Pagando con la sesión iniciada en tu cuenta de Mercado Pago contás con **Compra Protegida oficial** (si el pedido no llega o tiene algún problema, podés reclamar hasta 28 días desde tu app de Mercado Pago y te devuelven el dinero).
   2) **Transferencia Bancaria:** ${discountPct}% OFF aplicado al instante.
-- Seguimiento paso a paso por WhatsApp: Al confirmar la compra, el cliente recibe automáticamente un **WhatsApp de bienvenida** con su número de pedido; cuando se despacha recibe el **código o link de seguimiento**; cuando el paquete está en reparto recibe un **aviso de que el pedido está cerca**; y recibe confirmación cuando el pedido es **entregado**.
+- Seguimiento paso a paso por WhatsApp: Al confirmar la compra, el cliente recibe automáticamente un **WhatsApp de bienvenida** con su número de pedido; cuando se despacha recibe el **código o link de seguimiento**; cuando el paquete está en reparto recibe un **aviso de que el pedido está cerca**; y finalmente, **cuando la empresa de correo nos confirma oficialmente que el pedido fue recibido**, enviamos la confirmación de entrega por WhatsApp. Además, el cliente puede seguir todo y reportar cualquier falla con fotos desde **/mi-cuenta**.
 - Políticas de cambios y devoluciones configuradas en /como-comprar:
   Cambios: ${(storeConfig.exchangesPolicy || []).join(' ')}
   Devoluciones: ${(storeConfig.returnsPolicy || []).join(' ')}
@@ -339,7 +339,7 @@ function runLocalAgent(messages, storeData) {
 
   if (asksTrustOrMp) {
     return {
-      reply: `En **Miss Wapas** comprás con total respaldo:\n• **Compra Protegida de Mercado Pago:** pagando desde tu cuenta de Mercado Pago (crédito en hasta **3 cuotas sin interés**, débito o dinero en cuenta) en el sitio oficial de MP, tu dinero queda cubierto hasta **28 días**: si el pedido no llega o tiene algún problema, Mercado Pago te devuelve el 100%.\n• **Seguimiento automático por WhatsApp:** apenas comprás recibís un **WhatsApp de bienvenida** con tu Nº de pedido; al despachar te enviamos el **código o link de seguimiento** (Correo Argentino / PedidosYa); te avisamos cuando tu pedido está **cerca / en reparto** y te confirmamos cuando es **entregado**.\n• También tenés **${discountPct}% OFF pagando por Transferencia Bancaria**.\n\n¿Querés que te ayude a elegir un producto o te llevo directo a /pago?`,
+      reply: `En **Miss Wapas** comprás con total respaldo:\n• **Compra Protegida de Mercado Pago:** pagando desde tu cuenta de Mercado Pago (crédito en hasta **3 cuotas sin interés**, débito o dinero en cuenta) en el sitio oficial de MP, tu dinero queda cubierto hasta **28 días**: si el pedido no llega o tiene algún problema, Mercado Pago te devuelve el 100%.\n• **Plazo de entrega:** la entrega se realiza dentro de los **7 días hábiles** según el correo (Correo Argentino para todo el país e interior, y PedidosYa Envíos en Ciudad de Córdoba).\n• **Seguimiento automático por WhatsApp:** apenas comprás recibís un **WhatsApp de bienvenida** con tu Nº de pedido; al despachar te enviamos el **código o link de seguimiento**; te avisamos cuando tu pedido está **cerca / en reparto**; y **cuando la empresa de correo nos confirma oficialmente que el pedido fue recibido**, te llega la confirmación de entrega.\n• Además tenés **${discountPct}% OFF por Transferencia Bancaria** y tu panel en **/mi-cuenta** para ver el estado en vivo o enviar fotos si hubiera alguna falla.\n\n¿Querés que te ayude a elegir un producto o te llevo directo a /pago?`,
       recommendedIds: [],
       action: null,
       mode: 'local',
@@ -350,7 +350,7 @@ function runLocalAgent(messages, storeData) {
   if (asksShipping) {
     const rates = Object.values(storeConfig.shippingRates || {});
     return {
-      reply: `Hacemos envíos a **todo el país** por **Correo Argentino** (y **PedidosYa Envíos** en Ciudad de Córdoba):\n${rates.map((r) => `• **${r.label}:** ${formatARS(r.price)} (${r.eta})`).join('\n')}\n\n• **Envío GRATIS** desde **${formatARS(freeShip)}**.\n• **Mercado Pago (Compra Protegida · hasta 3 cuotas sin interés)** o **${discountPct}% OFF por Transferencia**.\n• **Seguimiento por WhatsApp:** te avisamos al comprar, al despachar con tu código, cuando está en reparto y cuando se entrega.`,
+      reply: `Hacemos envíos a **todo el país** por **Correo Argentino** (y **PedidosYa Envíos** en Ciudad de Córdoba), con entrega estimada dentro de los **7 días hábiles** según el correo:\n${rates.map((r) => `• **${r.label}:** ${formatARS(r.price)} (${r.eta})`).join('\n')}\n\n• **Envío GRATIS** desde **${formatARS(freeShip)}**.\n• **Mercado Pago (Compra Protegida · hasta 3 cuotas sin interés)** o **${discountPct}% OFF por Transferencia**.\n• **Seguimiento por WhatsApp:** te avisamos al comprar, al despachar con tu código, cuando está en reparto y cuando **la empresa de correo nos confirma que el pedido fue recibido**.`,
       recommendedIds: [],
       action: null,
       mode: 'local',
