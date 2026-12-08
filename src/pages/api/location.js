@@ -63,12 +63,87 @@ const AR_REGION_ZIP_MAP = {
   formosa: '3600',
 };
 
+const AR_PROVINCE_ES_MAP = {
+  cordoba: 'Córdoba',
+  'buenos aires': 'Buenos Aires',
+  'autonomous city of buenos aires': 'Ciudad Autónoma de Buenos Aires',
+  'ciudad autonoma de buenos aires': 'Ciudad Autónoma de Buenos Aires',
+  'federal capital': 'Ciudad Autónoma de Buenos Aires',
+  'capital federal': 'Ciudad Autónoma de Buenos Aires',
+  caba: 'Ciudad Autónoma de Buenos Aires',
+  'santa fe': 'Santa Fe',
+  mendoza: 'Mendoza',
+  tucuman: 'Tucumán',
+  salta: 'Salta',
+  misiones: 'Misiones',
+  corrientes: 'Corrientes',
+  chaco: 'Chaco',
+  'entre rios': 'Entre Ríos',
+  neuquen: 'Neuquén',
+  'rio negro': 'Río Negro',
+  chubut: 'Chubut',
+  'santa cruz': 'Santa Cruz',
+  'tierra del fuego': 'Tierra del Fuego',
+  jujuy: 'Jujuy',
+  'san juan': 'San Juan',
+  'san luis': 'San Luis',
+  'la pampa': 'La Pampa',
+  'santiago del estero': 'Santiago del Estero',
+  catamarca: 'Catamarca',
+  'la rioja': 'La Rioja',
+  formosa: 'Formosa',
+};
+
+const AR_CITY_ES_MAP = {
+  cordoba: 'Córdoba',
+  'buenos aires': 'Buenos Aires',
+  'autonomous city of buenos aires': 'Ciudad Autónoma de Buenos Aires',
+  'ciudad autonoma de buenos aires': 'Ciudad Autónoma de Buenos Aires',
+  'san miguel de tucuman': 'San Miguel de Tucumán',
+  tucuman: 'Tucumán',
+  neuquen: 'Neuquén',
+  parana: 'Paraná',
+  'bahia blanca': 'Bahía Blanca',
+  'rio cuarto': 'Río Cuarto',
+  'villa maria': 'Villa María',
+  'rio gallegos': 'Río Gallegos',
+  'san carlos de bariloche': 'San Carlos de Bariloche',
+  'san salvador de jujuy': 'San Salvador de Jujuy',
+};
+
 function norm(str) {
   return String(str || '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .trim();
+}
+
+function localizeArProvince(raw) {
+  const cleaned = String(raw || '')
+    .replace(/\bprovince\b/gi, '')
+    .replace(/\bstate\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return '';
+  const key = norm(cleaned);
+  if (AR_PROVINCE_ES_MAP[key]) return AR_PROVINCE_ES_MAP[key];
+  for (const [k, v] of Object.entries(AR_PROVINCE_ES_MAP)) {
+    if (key.includes(k)) return v;
+  }
+  return cleaned;
+}
+
+function localizeArCity(raw) {
+  const cleaned = String(raw || '')
+    .replace(/\bprovince\b/gi, '')
+    .replace(/\bcity\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return '';
+  const key = norm(cleaned);
+  if (AR_CITY_ES_MAP[key]) return AR_CITY_ES_MAP[key];
+  return cleaned;
 }
 
 function extractClientIp(request, clientAddress) {
@@ -120,8 +195,10 @@ export async function GET({ request, clientAddress }) {
       const data = await res.json();
       if (data && data.success !== false) {
         const isAR = String(data.country_code || 'AR').toUpperCase() === 'AR';
-        const city = isAR ? (data.city || data.region || 'Buenos Aires') : 'Buenos Aires';
-        const region = isAR ? (data.region || '') : 'Buenos Aires';
+        const rawCity = isAR ? (data.city || data.region || 'Buenos Aires') : 'Buenos Aires';
+        const rawRegion = isAR ? (data.region || '') : 'Buenos Aires';
+        const city = localizeArCity(rawCity) || 'Buenos Aires';
+        const region = localizeArProvince(rawRegion) || city;
         const zipCode = isAR ? resolveArZip(data.postal, city, region) : '1000';
         return new Response(
           JSON.stringify({

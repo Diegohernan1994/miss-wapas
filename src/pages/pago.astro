@@ -6,7 +6,7 @@ import AiAssistant from '../components/AiAssistant.astro';
 import { getStoreData } from '../lib/arielStore.js';
 
 const { storeConfig: STORE_CONFIG, products: PRODUCTS, agentConfig: AGENT_CONFIG } = await getStoreData();
-const shippingList = Object.values(STORE_CONFIG.shippingRates);
+const shippingList = Object.values(STORE_CONFIG.shippingRates).filter((opt) => opt.id !== 'pedidosya-cordoba');
 ---
 <Layout title="Finalizar Compra — Miss Wapas | Envíos a Todo el País">
   <Header showSearch={false} storeConfig={STORE_CONFIG} />
@@ -263,14 +263,19 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
       document.getElementById('co-total').textContent = formatARS(total);
     }
 
+    let userPickedShipping = false;
+
     document.getElementById('shipping-options')?.addEventListener('change', (e) => {
-      if (e.target && e.target.name === 'shippingMethod') calculateAndRender();
+      if (e.target && e.target.name === 'shippingMethod') {
+        userPickedShipping = true;
+        calculateAndRender();
+      }
     });
     document.querySelectorAll('input[name="paymentMethod"]').forEach((el) => {
       el.addEventListener('change', calculateAndRender);
     });
 
-    async function refreshShippingQuote() {
+    async function refreshShippingQuote(forceDefault = false) {
       const zipInp = document.getElementById('co-zip');
       const badge = document.getElementById('shipping-quote-badge');
       const box = document.getElementById('shipping-options');
@@ -292,7 +297,9 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
         });
         const data = await res.json();
         if (!res.ok || !Array.isArray(data.options)) return;
-        const selectedId = document.querySelector('input[name="shippingMethod"]:checked')?.value || data.options[0]?.id;
+        const prevSelected = document.querySelector('input[name="shippingMethod"]:checked')?.value;
+        const keepPrev = !forceDefault && userPickedShipping && data.options.some((x) => x.id === prevSelected);
+        const selectedId = keepPrev ? prevSelected : data.options[0]?.id;
         box.innerHTML = data.options
           .map((opt, idx) => {
             const isChecked = opt.id === selectedId || (!data.options.some((x) => x.id === selectedId) && idx === 0);
@@ -325,7 +332,10 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
     document.getElementById('co-zip')?.addEventListener('input', (e) => {
       const clean = String(e.target.value || '').replace(/\D+/g, '').slice(0, 4);
       e.target.value = clean;
-      if (clean.length === 4) refreshShippingQuote();
+      if (clean.length === 4) {
+        userPickedShipping = false;
+        refreshShippingQuote(true);
+      }
     });
 
     const returnOrder = params.get('order');
@@ -498,12 +508,22 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
       if (!loc || !loc.zipCode) return;
       const cityEl = document.getElementById('co-city');
       const zipEl = document.getElementById('co-zip');
+      const zipNum = parseInt(String(loc.zipCode).replace(/\D+/g, '').slice(0, 4), 10);
+      const isCbaCap = zipNum >= 5000 && zipNum <= 5023;
       if (cityEl && !cityEl.value && (loc.city || loc.region)) {
-        cityEl.value = loc.city && loc.region && loc.city !== loc.region ? `${loc.city}, ${loc.region}` : (loc.city || loc.region);
+        const c = String(loc.city || '').trim();
+        const r = String(loc.region || '').trim();
+        if (isCbaCap && (!c || c.toLowerCase() === r.toLowerCase())) {
+          cityEl.value = 'Ciudad de Córdoba, Córdoba';
+        } else if (c && r && c.toLowerCase() !== r.toLowerCase()) {
+          cityEl.value = `${c}, ${r}`;
+        } else {
+          cityEl.value = c || r;
+        }
       }
       if (zipEl && !zipEl.value) {
         zipEl.value = loc.zipCode;
-        refreshShippingQuote();
+        refreshShippingQuote(true);
       }
     }
 
