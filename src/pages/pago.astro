@@ -66,9 +66,13 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
                 <label class="form-label fw-bold" style="font-size: 12px;">Provincia / Ciudad *</label>
                 <input id="co-city" name="city" required type="text" placeholder="Ej: Buenos Aires, Córdoba, Rosario..." class="form-control" />
               </div>
-              <div class="col-12">
+              <div class="col-sm-8">
                 <label class="form-label fw-bold" style="font-size: 12px;">Dirección de entrega (Calle, altura, piso/depto) *</label>
                 <input id="co-address" name="address" required type="text" placeholder="Ej: Av. Colón 1450, Piso 4 B" class="form-control" />
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label fw-bold" style="font-size: 12px;">Código Postal *</label>
+                <input id="co-zip" name="postalCode" required type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ej: 5000" class="form-control" />
               </div>
               <div id="co-password-wrap" class="col-12">
                 <label class="form-label fw-bold" style="font-size: 12px;">Creá una contraseña para tu cuenta Miss Wapas (mín. 6 caracteres) *</label>
@@ -78,7 +82,10 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
           </div>
 
           <div class="bg-white border rounded-3 p-4">
-            <h4 class="fw-bold mb-3">2. Envío a Todo el País</h4>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <h4 class="fw-bold mb-0">2. Envío a Todo el País</h4>
+              <span id="shipping-quote-badge" class="text-muted" style="font-size: 12px;">Ingresá tu Código Postal para cotizar</span>
+            </div>
             <div class="d-flex flex-column gap-2" id="shipping-options">
               {shippingList.map((opt, idx) => (
                 <label class="d-flex align-items-center justify-content-between gap-3 border rounded-3 p-3" style="cursor: pointer;">
@@ -256,8 +263,69 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
       document.getElementById('co-total').textContent = formatARS(total);
     }
 
-    document.querySelectorAll('input[name="shippingMethod"], input[name="paymentMethod"]').forEach((el) => {
+    document.getElementById('shipping-options')?.addEventListener('change', (e) => {
+      if (e.target && e.target.name === 'shippingMethod') calculateAndRender();
+    });
+    document.querySelectorAll('input[name="paymentMethod"]').forEach((el) => {
       el.addEventListener('change', calculateAndRender);
+    });
+
+    async function refreshShippingQuote() {
+      const zipInp = document.getElementById('co-zip');
+      const badge = document.getElementById('shipping-quote-badge');
+      const box = document.getElementById('shipping-options');
+      const cleanZip = String(zipInp?.value || '').replace(/\D+/g, '').slice(0, 4);
+      if (cleanZip.length < 4) {
+        if (badge) badge.textContent = 'Ingresá tu Código Postal (4 dígitos) para cotizar según peso y destino';
+        return;
+      }
+      const cart = getCart();
+      if (badge) badge.textContent = `Cotizando envíos para CP ${cleanZip}...`;
+      try {
+        const res = await fetch('/api/shipping/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            zipCode: cleanZip,
+            items: cart.map((c) => ({ id: c.id, qty: c.qty })),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !Array.isArray(data.options)) return;
+        const selectedId = document.querySelector('input[name="shippingMethod"]:checked')?.value || data.options[0]?.id;
+        box.innerHTML = data.options
+          .map((opt, idx) => {
+            const isChecked = opt.id === selectedId || (!data.options.some((x) => x.id === selectedId) && idx === 0);
+            return `
+              <label class="d-flex align-items-center justify-content-between gap-3 border rounded-3 p-3" style="cursor: pointer;">
+                <div class="d-flex align-items-center gap-3">
+                  <input type="radio" name="shippingMethod" value="${opt.id}" data-price="${opt.basePrice}" ${isChecked ? 'checked' : ''} />
+                  <div>
+                    <div class="fw-bold" style="font-size: 14px; color: #141414;">${opt.label}</div>
+                    <div class="text-muted" style="font-size: 12px;">${opt.eta}</div>
+                  </div>
+                </div>
+                <span class="shipping-price-tag fw-bold" data-base-price="${opt.basePrice}" style="font-size: 14px;">
+                  ${opt.free ? 'Gratis' : formatARS(opt.basePrice)}
+                </span>
+              </label>
+            `;
+          })
+          .join('');
+        if (badge) {
+          const srcTxt = data.mode === 'micorreo_live' ? 'Cotización en vivo Correo Argentino' : 'Tarifas MiCorreo según peso y zona';
+          badge.textContent = `${srcTxt} · CP ${cleanZip} (${data.parcel?.billableKg || 1} kg fact.)`;
+        }
+        calculateAndRender();
+      } catch {
+        if (badge) badge.textContent = 'Mostrando tarifas estándar';
+      }
+    }
+
+    document.getElementById('co-zip')?.addEventListener('input', (e) => {
+      const clean = String(e.target.value || '').replace(/\D+/g, '').slice(0, 4);
+      e.target.value = clean;
+      if (clean.length === 4) refreshShippingQuote();
     });
 
     const returnOrder = params.get('order');
@@ -294,6 +362,8 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
           setIfEmpty('co-email', loggedCustomer.email);
           setIfEmpty('co-city', loggedCustomer.city || loggedCustomer.province);
           setIfEmpty('co-address', loggedCustomer.address);
+          setIfEmpty('co-zip', loggedCustomer.postalCode);
+          if (loggedCustomer.postalCode) refreshShippingQuote();
 
           const pwWrap = document.getElementById('co-password-wrap');
           const pwInp = document.getElementById('co-password');
@@ -343,6 +413,7 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
               password: pw,
               city: formData.get('city'),
               address: formData.get('address'),
+              postalCode: formData.get('postalCode'),
             }),
           });
           const regData = await regRes.json();
@@ -371,6 +442,8 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
             customerEmail: formData.get('email'),
             shippingCity: formData.get('city'),
             shippingAddress: formData.get('address'),
+            shippingZip: formData.get('postalCode'),
+            shippingMethodId: shipRadio?.value || '',
             shippingMethod: shipLabel,
             shippingCost,
             paymentMethod,
