@@ -494,7 +494,28 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
       }
     });
 
+    function applyDetectedLocationToCheckout(loc) {
+      if (!loc || !loc.zipCode) return;
+      const cityEl = document.getElementById('co-city');
+      const zipEl = document.getElementById('co-zip');
+      if (cityEl && !cityEl.value && (loc.city || loc.region)) {
+        cityEl.value = loc.city && loc.region && loc.city !== loc.region ? `${loc.city}, ${loc.region}` : (loc.city || loc.region);
+      }
+      if (zipEl && !zipEl.value) {
+        zipEl.value = loc.zipCode;
+        refreshShippingQuote();
+      }
+    }
+
+    window.addEventListener('misswapas:location', (ev) => {
+      applyDetectedLocationToCheckout(ev.detail);
+    });
+
     calculateAndRender();
-    syncCheckoutAccount();
+    syncCheckoutAccount().then(() => {
+      if (window.getMissWapasLocation) {
+        applyDetectedLocationToCheckout(window.getMissWapasLocation());
+      }
+    });
   })();
 </script>

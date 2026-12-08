@@ -24,7 +24,12 @@ const STORE_CONFIG = propConfig || (await getStoreData()).storeConfig;
         </div>
         <div class="top-bar-right">
           <ul class="top-right-list">
-            <li><a href="/#footer">Envíos a Todo el País</a></li>
+            <li>
+              <a href="javascript:void(0)" id="mw-header-location-btn" onclick="window.promptMissWapasZip && window.promptMissWapasZip()" title="Cambiar código postal para calcular envío">
+                <i class="fa-solid fa-location-dot me-1"></i>
+                <span id="mw-header-location-text">Detectando ubicación...</span>
+              </a>
+            </li>
             <li><span>ARS $</span></li>
           </ul>
         </div>
@@ -143,3 +148,87 @@ const STORE_CONFIG = propConfig || (await getStoreData()).storeConfig;
     </div>
   </div>
 </header>
+
+<script is:inline>
+  (function () {
+    const LOC_KEY = 'misswapas_location_v1';
+    const TTL_MS = 6 * 60 * 60 * 1000;
+
+    function readSavedLocation() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOC_KEY) || 'null');
+        if (!parsed || !parsed.zipCode) return null;
+        if (!parsed.manual && parsed.ts && Date.now() - parsed.ts > TTL_MS) return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function renderHeaderLocation(loc) {
+      const el = document.getElementById('mw-header-location-text');
+      if (!el || !loc) return;
+      const city = loc.city ? `${loc.city} ` : '';
+      el.textContent = `Enviar a ${city}(CP ${loc.zipCode})`;
+    }
+
+    function publishLocation(loc) {
+      window.__mwLocation = loc;
+      renderHeaderLocation(loc);
+      window.dispatchEvent(new CustomEvent('misswapas:location', { detail: loc }));
+    }
+
+    window.getMissWapasLocation = function () {
+      return window.__mwLocation || readSavedLocation();
+    };
+
+    window.promptMissWapasZip = function () {
+      const current = window.getMissWapasLocation();
+      const input = prompt('Ingresá tu Código Postal de 4 dígitos para calcular el envío:', current?.zipCode || '5000');
+      if (input === null) return;
+      const clean = String(input).replace(/\D+/g, '').slice(0, 4);
+      if (clean.length !== 4) {
+        alert('Ingresá un Código Postal argentino válido de 4 números (ej: 5000, 1425, 2000).');
+        return;
+      }
+      const loc = {
+        city: clean === current?.zipCode ? (current?.city || '') : '',
+        region: '',
+        zipCode: clean,
+        manual: true,
+        ts: Date.now(),
+      };
+      try {
+        localStorage.setItem(LOC_KEY, JSON.stringify(loc));
+      } catch {}
+      publishLocation(loc);
+    };
+
+    const cached = readSavedLocation();
+    if (cached) {
+      publishLocation(cached);
+    } else {
+      fetch('/api/location', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && data.zipCode) {
+            const loc = {
+              city: data.city || '',
+              region: data.region || '',
+              zipCode: String(data.zipCode).replace(/\D+/g, '').slice(0, 4) || '5000',
+              manual: false,
+              ts: Date.now(),
+            };
+            try {
+              localStorage.setItem(LOC_KEY, JSON.stringify(loc));
+            } catch {}
+            publishLocation(loc);
+          }
+        })
+        .catch(() => {
+          const fallback = { city: 'Córdoba', region: 'Córdoba', zipCode: '5000', manual: false, ts: Date.now() };
+          publishLocation(fallback);
+        });
+    }
+  })();
+</script>

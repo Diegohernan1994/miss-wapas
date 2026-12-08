@@ -499,6 +499,9 @@ const guides = [
             <span id="modal-old-price" class="text-muted text-decoration-line-through" style="font-size: 14px;"></span>
           </div>
           <p id="modal-transfer" class="text-success fw-semibold mb-2" style="font-size: 12px;"></p>
+          <div id="modal-shipping-box" class="p-2 rounded-2 bg-light border mb-2" style="font-size: 12px;">
+            <span class="text-muted">Calculando envío a tu ubicación...</span>
+          </div>
           <p id="modal-desc" class="text-muted mb-3" style="font-size: 13px;"></p>
           <div class="p-2 rounded-2 bg-light border mb-3">
             <div class="fw-bold text-uppercase mb-1" style="font-size: 11px;">¿Para quién / Uso?</div>
@@ -794,7 +797,45 @@ const guides = [
 
       modal.classList.remove('d-none');
       modal.classList.add('d-flex');
+      window.__currentModalProductId = p.id;
+      updateModalShippingQuote(p.id);
     }
+
+    async function updateModalShippingQuote(productId) {
+      const box = document.getElementById('modal-shipping-box');
+      if (!box || !productId) return;
+      const loc = window.getMissWapasLocation ? window.getMissWapasLocation() : null;
+      const zip = loc?.zipCode || '5000';
+      const place = loc?.city ? `${loc.city} (CP ${zip})` : `CP ${zip}`;
+      box.innerHTML = `<i class="fa-solid fa-truck me-1"></i> Calculando envío a <strong>${place}</strong>...`;
+      try {
+        const res = await fetch('/api/shipping/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ zipCode: zip, items: [{ id: productId, qty: 1 }] })
+        });
+        const data = await res.json();
+        if (!res.ok || !Array.isArray(data.options) || !data.options.length) return;
+        const minOpt = data.options.reduce((a, b) => (b.price < a.price ? b : a), data.options[0]);
+        const priceTxt = data.freeShippingApplied
+          ? '<strong class="text-success">¡Envío GRATIS!</strong>'
+          : `desde <strong>${formatARS(minOpt.price)}</strong> (${minOpt.carrier})`;
+        box.innerHTML = `
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-1">
+            <span><i class="fa-solid fa-truck me-1" style="color: var(--rr-color-theme-primary);"></i> Envío a <strong>${place}</strong>: ${priceTxt}</span>
+            <a href="javascript:void(0)" onclick="window.promptMissWapasZip && window.promptMissWapasZip()" class="fw-bold text-decoration-underline" style="font-size: 11px; color: var(--rr-color-theme-primary);">Cambiar CP</a>
+          </div>
+        `;
+      } catch {
+        box.innerHTML = `<i class="fa-solid fa-truck me-1"></i> Envíos a todo el país por Correo Argentino (y PedidosYa en Córdoba Capital).`;
+      }
+    }
+
+    window.addEventListener('misswapas:location', () => {
+      if (window.__currentModalProductId && !modal.classList.contains('d-none')) {
+        updateModalShippingQuote(window.__currentModalProductId);
+      }
+    });
 
     function closeModal() {
       modal.classList.add('d-none');
