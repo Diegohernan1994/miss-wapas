@@ -1,0 +1,562 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AiAssistant from '../components/AiAssistant.astro';
+import { getStoreData } from '../lib/arielStore.js';
+
+const { storeConfig: STORE_CONFIG, products: PRODUCTS, agentConfig: AGENT_CONFIG } = await getStoreData();
+---
+<Layout title="Mi Cuenta — Miss Wapas | Pedidos, Datos y Seguimiento">
+  <Header showSearch={false} storeConfig={STORE_CONFIG} />
+
+  <main class="container py-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+      <div>
+        <a href="/" class="fw-bold text-decoration-none" style="font-size: 13px; color: var(--rr-color-theme-primary);">← Volver a la tienda</a>
+        <h1 class="fw-bold mt-2 mb-1" style="font-size: 30px;">Mi Cuenta Miss Wapas</h1>
+        <p class="text-muted mb-0" style="font-size: 14px;">Consultá tus pedidos, seguí tus envíos, actualizá tus datos o reportá un producto con falla adjuntando fotos.</p>
+      </div>
+      <button id="btn-logout-account" type="button" class="btn btn-outline-dark btn-sm d-none px-3 py-2 fw-semibold">
+        Cerrar sesión
+      </button>
+    </div>
+
+    <!-- ESTADO DE CARGA -->
+    <div id="acc-loading" class="bg-white border rounded-3 p-5 text-center text-muted" style="font-size: 14px;">
+      Verificando tu sesión...
+    </div>
+
+    <!-- VISTA SIN SESIÓN: LOGIN / REGISTRO -->
+    <div id="acc-auth-view" class="d-none mx-auto" style="max-width: 560px;">
+      <div class="bg-white border rounded-3 p-4 p-sm-5 shadow-sm">
+        <div class="d-flex gap-2 mb-4 border-bottom pb-3">
+          <button type="button" id="tab-auth-login" class="btn btn-dark btn-sm px-4 fw-semibold">Iniciar sesión</button>
+          <button type="button" id="tab-auth-register" class="btn btn-light border btn-sm px-4 fw-semibold">Crear cuenta</button>
+        </div>
+
+        <div id="auth-error-box" class="alert alert-danger d-none py-2" style="font-size: 13px;"></div>
+
+        <!-- Formulario Login -->
+        <form id="form-customer-login" class="d-flex flex-column gap-3">
+          <div>
+            <label class="form-label fw-bold" style="font-size: 12px;">Email *</label>
+            <input name="email" type="email" required placeholder="tuemail@ejemplo.com" class="form-control" />
+          </div>
+          <div>
+            <label class="form-label fw-bold" style="font-size: 12px;">Contraseña *</label>
+            <input name="password" type="password" required minlength="6" placeholder="Tu contraseña" class="form-control" />
+          </div>
+          <button type="submit" class="rr-primary-btn w-100 text-center py-2.5 mt-1">Ingresar a mi cuenta</button>
+        </form>
+
+        <!-- Formulario Registro -->
+        <form id="form-customer-register" class="d-none flex-column gap-3">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label fw-bold" style="font-size: 12px;">Nombre y Apellido *</label>
+              <input name="fullName" type="text" required placeholder="Ej: Laura Martínez" class="form-control" />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-bold" style="font-size: 12px;">WhatsApp / Teléfono *</label>
+              <input name="phone" type="tel" required placeholder="Ej: 351 555 1234" class="form-control" />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-bold" style="font-size: 12px;">Email *</label>
+              <input name="email" type="email" required placeholder="tuemail@ejemplo.com" class="form-control" />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-bold" style="font-size: 12px;">Contraseña (mín. 6 caracteres) *</label>
+              <input name="password" type="password" required minlength="6" placeholder="Creá tu contraseña" class="form-control" />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-bold" style="font-size: 12px;">Provincia / Ciudad</label>
+              <input name="city" type="text" placeholder="Ej: Córdoba, Buenos Aires..." class="form-control" />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-bold" style="font-size: 12px;">Dirección de entrega</label>
+              <input name="address" type="text" placeholder="Calle, altura, piso/depto" class="form-control" />
+            </div>
+          </div>
+          <button type="submit" class="rr-primary-btn w-100 text-center py-2.5 mt-1">Crear cuenta y continuar</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- VISTA CON SESIÓN: PANEL DEL CLIENTE -->
+    <div id="acc-dashboard-view" class="d-none">
+      <div class="bg-light border rounded-3 p-3 px-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div style="font-size: 14px;">
+          Hola, <strong id="acc-welcome-name"></strong> <span class="text-muted" id="acc-welcome-email"></span>
+        </div>
+        <a href="/pago" class="fw-bold text-decoration-none" style="font-size: 13px; color: var(--rr-color-theme-primary);">Ir a mi carrito / pago →</a>
+      </div>
+
+      <!-- Pestañas de cuenta -->
+      <div class="d-flex flex-wrap gap-2 mb-4 border-bottom pb-3">
+        <button type="button" data-acc-tab="orders" class="acc-tab-btn btn btn-dark btn-sm px-3 fw-semibold">Mis Pedidos y Seguimiento</button>
+        <button type="button" data-acc-tab="claims" class="acc-tab-btn btn btn-light border btn-sm px-3 fw-semibold">Reportar Producto Fallado</button>
+        <button type="button" data-acc-tab="profile" class="acc-tab-btn btn btn-light border btn-sm px-3 fw-semibold">Mis Datos y Seguridad</button>
+      </div>
+
+      <!-- PESTAÑA 1: PEDIDOS Y SEGUIMIENTO -->
+      <section data-acc-pane="orders" class="space-y-3">
+        <div id="acc-orders-list" class="d-flex flex-column gap-3"></div>
+      </section>
+
+      <!-- PESTAÑA 2: RECLAMOS CON FOTOS -->
+      <section data-acc-pane="claims" class="d-none">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="bg-white border rounded-3 p-4">
+              <h4 class="fw-bold mb-1" style="font-size: 18px;">Enviar reclamo o foto de producto fallado</h4>
+              <p class="text-muted mb-3" style="font-size: 13px;">Adjuntá hasta 4 fotos claras del producto o empaque. Recibimos el aviso al instante y te respondemos por acá y por WhatsApp.</p>
+              <div id="claim-msg-box" class="alert d-none py-2" style="font-size: 13px;"></div>
+              <form id="form-customer-claim" class="d-flex flex-column gap-3">
+                <div>
+                  <label class="form-label fw-bold" style="font-size: 12px;">Número de pedido *</label>
+                  <input id="claim-order-number" name="orderNumber" type="text" required placeholder="Ej: MW-1001" class="form-control" />
+                </div>
+                <div>
+                  <label class="form-label fw-bold" style="font-size: 12px;">Motivo *</label>
+                  <select name="reason" class="form-select">
+                    <option value="Producto con falla de fábrica">Producto con falla de fábrica</option>
+                    <option value="Producto dañado en el envío">Producto dañado en el envío</option>
+                    <option value="Producto equivocado o incompleto">Producto equivocado o incompleto</option>
+                    <option value="Solicitud de cambio / devolución">Solicitud de cambio / devolución</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label fw-bold" style="font-size: 12px;">Contanos qué ocurrió *</label>
+                  <textarea name="description" rows="3" required placeholder="Describí brevemente el problema o falla detectada..." class="form-control"></textarea>
+                </div>
+                <div>
+                  <label class="form-label fw-bold" style="font-size: 12px;">Fotos del producto (hasta 4 imágenes JPG/PNG/WebP)</label>
+                  <input id="claim-photos-input" type="file" accept="image/*" multiple class="form-control" />
+                  <div id="claim-photos-preview" class="d-flex flex-wrap gap-2 mt-2"></div>
+                </div>
+                <button id="btn-submit-claim" type="submit" class="rr-primary-btn w-100 text-center py-2.5">Enviar reporte con fotos</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="bg-white border rounded-3 p-4 h-100">
+              <h4 class="fw-bold mb-3" style="font-size: 18px;">Mis reportes enviados</h4>
+              <div id="acc-claims-list" class="d-flex flex-column gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 3: MIS DATOS Y ELIMINAR CUENTA -->
+      <section data-acc-pane="profile" class="d-none">
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="bg-white border rounded-3 p-4">
+              <h4 class="fw-bold mb-3" style="font-size: 18px;">Modificar mis datos personales y envío</h4>
+              <div id="profile-msg-box" class="alert d-none py-2" style="font-size: 13px;"></div>
+              <form id="form-customer-profile" class="row g-3">
+                <div class="col-sm-6">
+                  <label class="form-label fw-bold" style="font-size: 12px;">Nombre y Apellido *</label>
+                  <input id="prof-fullName" name="fullName" type="text" required class="form-control" />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label fw-bold" style="font-size: 12px;">WhatsApp / Teléfono *</label>
+                  <input id="prof-phone" name="phone" type="tel" required class="form-control" />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label fw-bold" style="font-size: 12px;">Email *</label>
+                  <input id="prof-email" name="email" type="email" required class="form-control" />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label fw-bold" style="font-size: 12px;">DNI (para envío/facturación)</label>
+                  <input id="prof-dni" name="dni" type="text" class="form-control" />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label fw-bold" style="font-size: 12px;">Provincia</label>
+                  <input id="prof-province" name="province" type="text" class="form-control" />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label fw-bold" style="font-size: 12px;">Ciudad</label>
+                  <input id="prof-city" name="city" type="text" class="form-control" />
+                </div>
+                <div class="col-sm-8">
+                  <label class="form-label fw-bold" style="font-size: 12px;">Dirección de entrega</label>
+                  <input id="prof-address" name="address" type="text" class="form-control" />
+                </div>
+                <div class="col-sm-4">
+                  <label class="form-label fw-bold" style="font-size: 12px;">Código Postal</label>
+                  <input id="prof-postalCode" name="postalCode" type="text" class="form-control" />
+                </div>
+                <div class="col-12 border-top pt-3 mt-2">
+                  <div class="fw-bold mb-2" style="font-size: 13px;">Cambiar contraseña (opcional)</div>
+                  <div class="row g-2">
+                    <div class="col-sm-6">
+                      <input id="prof-cur-pw" name="currentPassword" type="password" placeholder="Contraseña actual" class="form-control" />
+                    </div>
+                    <div class="col-sm-6">
+                      <input id="prof-new-pw" name="newPassword" type="password" minlength="6" placeholder="Nueva contraseña (mín. 6)" class="form-control" />
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="rr-primary-btn px-4 py-2.5">Guardar cambios</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="bg-white border border-danger-subtle rounded-3 p-4">
+              <h4 class="fw-bold text-danger mb-2" style="font-size: 18px;">Eliminar mi cuenta</h4>
+              <p class="text-muted mb-3" style="font-size: 13px;">
+                Esta acción borra permanentemente tu cuenta, tu dirección guardada y tus datos personales de Miss Wapas. Para confirmar, ingresá tu contraseña actual.
+              </p>
+              <div id="delete-msg-box" class="alert alert-danger d-none py-2" style="font-size: 13px;"></div>
+              <form id="form-customer-delete" class="d-flex flex-column gap-3">
+                <input id="del-password" name="password" type="password" required placeholder="Ingresá tu contraseña para confirmar" class="form-control" />
+                <button type="submit" class="btn btn-outline-danger fw-semibold">Eliminar permanentemente mi cuenta</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <Footer storeConfig={STORE_CONFIG} />
+  <AiAssistant products={PRODUCTS} agentConfig={AGENT_CONFIG} />
+</Layout>
+
+<script is:inline>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const nextUrl = params.get('next') || '';
+
+    function esc(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatARS(n) {
+      return '$' + Number(n || 0).toLocaleString('es-AR');
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('No se pudo leer la foto.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('form-customer-login').classList.toggle('d-none', !isLogin);
+      document.getElementById('form-customer-register').classList.toggle('d-none', isLogin);
+      document.getElementById('form-customer-register').classList.toggle('d-flex', !isLogin);
+      document.getElementById('tab-auth-login').className = isLogin ? 'btn btn-dark btn-sm px-4 fw-semibold' : 'btn btn-light border btn-sm px-4 fw-semibold';
+      document.getElementById('tab-auth-register').className = !isLogin ? 'btn btn-dark btn-sm px-4 fw-semibold' : 'btn btn-light border btn-sm px-4 fw-semibold';
+      document.getElementById('auth-error-box').classList.add('d-none');
+    }
+
+    document.getElementById('tab-auth-login')?.addEventListener('click', () => showAuthTab('login'));
+    document.getElementById('tab-auth-register')?.addEventListener('click', () => showAuthTab('register'));
+
+    function switchAccountTab(tabName) {
+      document.querySelectorAll('[data-acc-pane]').forEach((el) => {
+        el.classList.toggle('d-none', el.getAttribute('data-acc-pane') !== tabName);
+      });
+      document.querySelectorAll('.acc-tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-acc-tab') === tabName;
+        btn.className = active ? 'acc-tab-btn btn btn-dark btn-sm px-3 fw-semibold' : 'acc-tab-btn btn btn-light border btn-sm px-3 fw-semibold';
+      });
+    }
+
+    document.querySelectorAll('.acc-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchAccountTab(btn.getAttribute('data-acc-tab')));
+    });
+
+    window.openClaimForOrder = function (orderNumber) {
+      const inp = document.getElementById('claim-order-number');
+      if (inp) inp.value = orderNumber;
+      switchAccountTab('claims');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function renderOrders(orders) {
+      const box = document.getElementById('acc-orders-list');
+      if (!box) return;
+      if (!orders || !orders.length) {
+        box.innerHTML = `<div class="bg-white border rounded-3 p-4 text-center text-muted" style="font-size: 14px;">Todavía no tenés pedidos registrados con tu cuenta. <a href="/#catalogo" class="fw-bold text-decoration-underline" style="color: var(--rr-color-theme-primary);">Explorar catálogo</a></div>`;
+        return;
+      }
+      const stepsOrder = ['pending_payment', 'paid', 'shipped', 'near_delivery', 'delivered'];
+      const labels = {
+        pending_transfer: 'Pendiente de transferencia',
+        pending_payment: 'Pendiente de pago',
+        paid: 'Pago confirmado · Preparando envío',
+        shipped: 'Despachado con seguimiento',
+        near_delivery: 'En reparto / Cerca de tu domicilio',
+        delivered: 'Entregado'
+      };
+      box.innerHTML = orders.map((o) => {
+        const normStatus = o.status === 'pending_transfer' ? 'pending_payment' : o.status;
+        const stepIdx = Math.max(0, stepsOrder.indexOf(normStatus));
+        const itemsHtml = (o.items || []).map((i) => `<li>${esc(i.qty)}x ${esc(i.name)} (${formatARS(i.lineTotal)})</li>`).join('');
+        const trackHtml = o.trackingUrl || o.trackingCode
+          ? `<div class="mt-2 p-2.5 bg-light border rounded-2" style="font-size: 13px;">
+               <strong>Seguimiento (${esc(o.carrier || 'Correo')}):</strong>
+               ${o.trackingCode ? `<code>${esc(o.trackingCode)}</code> ` : ''}
+               ${o.trackingUrl ? `<a href="${esc(o.trackingUrl)}" target="_blank" rel="noopener noreferrer" class="fw-bold ms-1" style="color: var(--rr-color-theme-primary);">Ver rastreo en vivo →</a>` : ''}
+             </div>`
+          : `<div class="mt-2 text-muted" style="font-size: 12px;">Aún sin código de seguimiento cargado. Te avisaremos por WhatsApp apenas se despache.</div>`;
+
+        const barSteps = ['Recibido', 'Pagado', 'Despachado', 'En reparto', 'Entregado'].map((lbl, i) => `
+          <div class="flex-fill text-center">
+            <div style="height: 6px; border-radius: 3px; background: ${i <= stepIdx ? 'var(--rr-color-theme-primary)' : '#e5e5e5'};"></div>
+            <div style="font-size: 11px; margin-top: 4px; color: ${i <= stepIdx ? '#141414' : '#888'}; font-weight: ${i <= stepIdx ? '700' : '400'};">${lbl}</div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-white border rounded-3 p-4 shadow-sm">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <div>
+                <span class="fw-bold" style="font-size: 16px;">Pedido ${esc(o.orderNumber)}</span>
+                <span class="badge bg-dark-subtle text-dark ms-2">${esc(labels[o.status] || o.status)}</span>
+              </div>
+              <strong style="font-size: 16px; color: var(--rr-color-theme-primary);">${formatARS(o.total)}</strong>
+            </div>
+            <div class="d-flex gap-2 my-3">${barSteps}</div>
+            <ul class="mb-2 ps-3" style="font-size: 13px;">${itemsHtml}</ul>
+            <div class="text-muted" style="font-size: 12px;">Envío: ${esc(o.shippingMethod)} · ${esc(o.shippingAddress)}, ${esc(o.shippingCity)}</div>
+            ${trackHtml}
+            <div class="mt-3 pt-2 border-top d-flex flex-wrap justify-content-end gap-2">
+              <button type="button" onclick="openClaimForOrder('${esc(o.orderNumber)}')" class="btn btn-outline-secondary btn-sm" style="font-size: 12px;">
+                Reportar producto fallado / Enviar fotos
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderClaims(claims) {
+      const box = document.getElementById('acc-claims-list');
+      if (!box) return;
+      if (!claims || !claims.length) {
+        box.innerHTML = '<div class="text-muted text-center py-4" style="font-size: 13px;">No tenés reclamos ni reportes enviados.</div>';
+        return;
+      }
+      const stLabels = { open: 'Recibido', in_review: 'En revisión', resolved: 'Resuelto' };
+      box.innerHTML = claims.map((c) => {
+        const imgs = (c.images || []).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="Foto adjunta" style="width: 64px; height: 64px; object-fit: cover;" class="rounded border" /></a>`).join('');
+        return `
+          <div class="bg-light border rounded-3 p-3" style="font-size: 13px;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong>Pedido ${esc(c.orderNumber)}</strong>
+              <span class="badge bg-secondary">${esc(stLabels[c.status] || c.status)}</span>
+            </div>
+            <div class="fw-semibold">${esc(c.reason)}</div>
+            <p class="mb-2 text-muted">${esc(c.description)}</p>
+            ${imgs ? `<div class="d-flex flex-wrap gap-2 mb-2">${imgs}</div>` : ''}
+            ${c.adminNote ? `<div class="p-2 bg-white border rounded-2 text-dark"><strong>Respuesta de Miss Wapas:</strong> ${esc(c.adminNote)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function fillProfile(c) {
+      document.getElementById('acc-welcome-name').textContent = c.fullName || '';
+      document.getElementById('acc-welcome-email').textContent = c.email ? `(${c.email})` : '';
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      set('prof-fullName', c.fullName);
+      set('prof-phone', c.phone);
+      set('prof-email', c.email);
+      set('prof-dni', c.dni);
+      set('prof-province', c.province);
+      set('prof-city', c.city);
+      set('prof-address', c.address);
+      set('prof-postalCode', c.postalCode);
+    }
+
+    async function loadAccount() {
+      const res = await fetch('/api/customer/me', { cache: 'no-store' });
+      const data = await res.json();
+      document.getElementById('acc-loading').classList.add('d-none');
+      if (data.authenticated && data.customer) {
+        document.getElementById('acc-auth-view').classList.add('d-none');
+        document.getElementById('acc-dashboard-view').classList.remove('d-none');
+        document.getElementById('btn-logout-account').classList.remove('d-none');
+        fillProfile(data.customer);
+        renderOrders(data.orders || []);
+        renderClaims(data.claims || []);
+      } else {
+        document.getElementById('acc-dashboard-view').classList.add('d-none');
+        document.getElementById('btn-logout-account').classList.add('d-none');
+        document.getElementById('acc-auth-view').classList.remove('d-none');
+        if (params.get('mode') === 'register') showAuthTab('register');
+      }
+    }
+
+    document.getElementById('form-customer-login')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('auth-error-box');
+      errBox.classList.add('d-none');
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/customer/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: fd.get('email'), password: fd.get('password') })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        errBox.textContent = data.error || 'No se pudo iniciar sesión.';
+        errBox.classList.remove('d-none');
+        return;
+      }
+      if (nextUrl && nextUrl.startsWith('/')) {
+        window.location.href = nextUrl;
+        return;
+      }
+      loadAccount();
+    });
+
+    document.getElementById('form-customer-register')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('auth-error-box');
+      errBox.classList.add('d-none');
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/customer/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: fd.get('fullName'),
+          phone: fd.get('phone'),
+          email: fd.get('email'),
+          password: fd.get('password'),
+          city: fd.get('city'),
+          address: fd.get('address')
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        errBox.textContent = data.error || 'No se pudo crear tu cuenta.';
+        errBox.classList.remove('d-none');
+        return;
+      }
+      if (nextUrl && nextUrl.startsWith('/')) {
+        window.location.href = nextUrl;
+        return;
+      }
+      loadAccount();
+    });
+
+    document.getElementById('btn-logout-account')?.addEventListener('click', async () => {
+      await fetch('/api/customer/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      loadAccount();
+    });
+
+    document.getElementById('form-customer-profile')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('profile-msg-box');
+      msg.className = 'alert d-none py-2';
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      const res = await fetch('/api/customer/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        msg.textContent = data.error || 'No se pudieron guardar los cambios.';
+        msg.className = 'alert alert-danger py-2';
+        return;
+      }
+      fillProfile(data.customer);
+      document.getElementById('prof-cur-pw').value = '';
+      document.getElementById('prof-new-pw').value = '';
+      msg.textContent = 'Tus datos se actualizaron correctamente.';
+      msg.className = 'alert alert-success py-2';
+    });
+
+    document.getElementById('form-customer-delete')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!confirm('¿Estás seguro de eliminar permanentemente tu cuenta y todos tus datos?')) return;
+      const errBox = document.getElementById('delete-msg-box');
+      errBox.classList.add('d-none');
+      const pw = document.getElementById('del-password').value;
+      const res = await fetch('/api/customer/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        errBox.textContent = data.error || 'No se pudo eliminar la cuenta.';
+        errBox.classList.remove('d-none');
+        return;
+      }
+      alert('Tu cuenta fue eliminada correctamente.');
+      window.location.href = '/';
+    });
+
+    document.getElementById('claim-photos-input')?.addEventListener('change', (ev) => {
+      const box = document.getElementById('claim-photos-preview');
+      box.innerHTML = '';
+      const files = Array.from(ev.target.files || []).slice(0, 4);
+      files.forEach((f) => {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(f);
+        img.style.cssText = 'width:68px;height:68px;object-fit:cover;';
+        img.className = 'rounded border';
+        box.appendChild(img);
+      });
+    });
+
+    document.getElementById('form-customer-claim')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-claim');
+      const msg = document.getElementById('claim-msg-box');
+      msg.className = 'alert d-none py-2';
+      btn.disabled = true;
+      btn.textContent = 'Subiendo fotos y enviando...';
+      try {
+        const fd = new FormData(e.target);
+        const files = Array.from(document.getElementById('claim-photos-input').files || []).slice(0, 4);
+        const images = [];
+        for (const f of files) {
+          images.push({ filename: f.name, dataBase64: await fileToDataUrl(f) });
+        }
+        const res = await fetch('/api/customer/claims', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderNumber: fd.get('orderNumber'),
+            reason: fd.get('reason'),
+            description: fd.get('description'),
+            images
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudo enviar el reporte.');
+        e.target.reset();
+        document.getElementById('claim-photos-preview').innerHTML = '';
+        msg.textContent = 'Reporte enviado correctamente. Ya avisamos al equipo de Miss Wapas.';
+        msg.className = 'alert alert-success py-2';
+        loadAccount();
+      } catch (err) {
+        msg.textContent = err.message || 'Error enviando el reporte.';
+        msg.className = 'alert alert-danger py-2';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar reporte con fotos';
+      }
+    });
+
+    loadAccount();
+  })();
+</script>

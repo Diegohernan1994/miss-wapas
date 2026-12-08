@@ -32,35 +32,47 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
       <h2 class="fw-bold mt-1">¡Gracias por tu compra en Miss Wapas!</h2>
       <p class="text-muted">Número de orden: <strong id="confirmed-order-id" class="text-dark"></strong></p>
       <div id="confirmed-summary" class="mt-4 bg-light rounded-3 p-3 text-start border" style="font-size: 14px;"></div>
-      <a href="/" class="rr-primary-btn mt-4 d-inline-block">Volver a la Tienda</a>
+      <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+        <a href="/mi-cuenta" class="rr-primary-btn d-inline-block">Ver y seguir en Mi Cuenta</a>
+        <a href="/" class="btn btn-outline-dark px-4 py-2 fw-semibold">Volver a la Tienda</a>
+      </div>
     </div>
 
     <!-- Formulario de Checkout -->
     <div id="checkout-container" class="row g-4">
       <div class="col-lg-7">
         <form id="checkout-form" class="d-flex flex-column gap-4">
+          <div id="co-account-banner" class="bg-light border rounded-3 p-3 d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 13px;">
+            <span id="co-account-banner-text">Creá tu cuenta al finalizar la compra para seguir tu pedido y gestionar cambios o reclamos.</span>
+            <a id="co-account-banner-link" href="/mi-cuenta?next=/pago" class="fw-bold text-decoration-underline" style="color: var(--rr-color-theme-primary);">Ya tengo cuenta · Iniciar sesión</a>
+          </div>
+
           <div class="bg-white border rounded-3 p-4">
-            <h4 class="fw-bold mb-3">1. Tus Datos</h4>
+            <h4 class="fw-bold mb-3">1. Tus Datos y Cuenta</h4>
             <div class="row g-3">
               <div class="col-sm-6">
                 <label class="form-label fw-bold" style="font-size: 12px;">Nombre y Apellido *</label>
-                <input name="fullName" required type="text" placeholder="Ej: Laura Martínez" class="form-control" />
+                <input id="co-fullName" name="fullName" required type="text" placeholder="Ej: Laura Martínez" class="form-control" />
               </div>
               <div class="col-sm-6">
                 <label class="form-label fw-bold" style="font-size: 12px;">WhatsApp / Teléfono *</label>
-                <input name="phone" required type="tel" placeholder="Ej: 351 555 1234" class="form-control" />
+                <input id="co-phone" name="phone" required type="tel" placeholder="Ej: 351 555 1234" class="form-control" />
               </div>
               <div class="col-sm-6">
                 <label class="form-label fw-bold" style="font-size: 12px;">Email *</label>
-                <input name="email" required type="email" placeholder="tuemail@ejemplo.com" class="form-control" />
+                <input id="co-email" name="email" required type="email" placeholder="tuemail@ejemplo.com" class="form-control" />
               </div>
               <div class="col-sm-6">
                 <label class="form-label fw-bold" style="font-size: 12px;">Provincia / Ciudad *</label>
-                <input name="city" required type="text" placeholder="Ej: Buenos Aires, Córdoba, Rosario..." class="form-control" />
+                <input id="co-city" name="city" required type="text" placeholder="Ej: Buenos Aires, Córdoba, Rosario..." class="form-control" />
               </div>
               <div class="col-12">
                 <label class="form-label fw-bold" style="font-size: 12px;">Dirección de entrega (Calle, altura, piso/depto) *</label>
-                <input name="address" required type="text" placeholder="Ej: Av. Colón 1450, Piso 4 B" class="form-control" />
+                <input id="co-address" name="address" required type="text" placeholder="Ej: Av. Colón 1450, Piso 4 B" class="form-control" />
+              </div>
+              <div id="co-password-wrap" class="col-12">
+                <label class="form-label fw-bold" style="font-size: 12px;">Creá una contraseña para tu cuenta Miss Wapas (mín. 6 caracteres) *</label>
+                <input id="co-password" name="accountPassword" required minlength="6" type="password" placeholder="Para ver tu seguimiento, modificar datos o reportar fallas" class="form-control" />
               </div>
             </div>
           </div>
@@ -265,6 +277,42 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
       `;
     }
 
+    let loggedCustomer = null;
+
+    async function syncCheckoutAccount() {
+      try {
+        const res = await fetch('/api/customer/me', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.authenticated && data.customer) {
+          loggedCustomer = data.customer;
+          const setIfEmpty = (id, v) => {
+            const el = document.getElementById(id);
+            if (el && !el.value && v) el.value = v;
+          };
+          setIfEmpty('co-fullName', loggedCustomer.fullName);
+          setIfEmpty('co-phone', loggedCustomer.phone);
+          setIfEmpty('co-email', loggedCustomer.email);
+          setIfEmpty('co-city', loggedCustomer.city || loggedCustomer.province);
+          setIfEmpty('co-address', loggedCustomer.address);
+
+          const pwWrap = document.getElementById('co-password-wrap');
+          const pwInp = document.getElementById('co-password');
+          if (pwWrap) pwWrap.classList.add('d-none');
+          if (pwInp) pwInp.required = false;
+
+          const bannerTxt = document.getElementById('co-account-banner-text');
+          const bannerLink = document.getElementById('co-account-banner-link');
+          if (bannerTxt) bannerTxt.innerHTML = `Comprando con tu cuenta: <strong>${loggedCustomer.fullName}</strong> (${loggedCustomer.email})`;
+          if (bannerLink) {
+            bannerLink.textContent = 'Ir a Mi Cuenta';
+            bannerLink.href = '/mi-cuenta';
+          }
+        }
+      } catch {
+        // continuar con registro en el mismo formulario
+      }
+    }
+
     document.getElementById('checkout-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const cart = getCart();
@@ -279,6 +327,31 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
 
       try {
         const formData = new FormData(e.target);
+
+        if (!loggedCustomer) {
+          const pw = String(formData.get('accountPassword') || '');
+          if (pw.length < 6) {
+            throw new Error('Creá una contraseña de al menos 6 caracteres para registrar tu cuenta (o iniciá sesión si ya tenés una).');
+          }
+          const regRes = await fetch('/api/customer/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fullName: formData.get('fullName'),
+              phone: formData.get('phone'),
+              email: formData.get('email'),
+              password: pw,
+              city: formData.get('city'),
+              address: formData.get('address'),
+            }),
+          });
+          const regData = await regRes.json();
+          if (!regRes.ok || !regData.ok) {
+            throw new Error(regData.error || 'No se pudo crear tu cuenta. Si ya te registraste, iniciá sesión en Mi Cuenta.');
+          }
+          loggedCustomer = regData.customer;
+        }
+
         const shipRadio = document.querySelector('input[name="shippingMethod"]:checked');
         const shipLabel = shipRadio?.closest('label')?.querySelector('.fw-bold')?.textContent?.trim() || 'Correo Argentino';
         const subtotal = cart.reduce((acc, item) => {
@@ -349,5 +422,6 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates);
     });
 
     calculateAndRender();
+    syncCheckoutAccount();
   })();
 </script>
