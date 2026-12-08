@@ -329,12 +329,20 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates).filter((opt) => o
       }
     }
 
+    let cityManuallyEdited = false;
+    document.getElementById('co-city')?.addEventListener('input', () => {
+      cityManuallyEdited = true;
+    });
+
     document.getElementById('co-zip')?.addEventListener('input', (e) => {
       const clean = String(e.target.value || '').replace(/\D+/g, '').slice(0, 4);
       e.target.value = clean;
       if (clean.length === 4) {
         userPickedShipping = false;
         refreshShippingQuote(true);
+        if (window.updateMissWapasLocationFromZip) {
+          window.updateMissWapasLocationFromZip(clean, { manual: true, fromCheckout: true });
+        }
       }
     });
 
@@ -504,26 +512,39 @@ const shippingList = Object.values(STORE_CONFIG.shippingRates).filter((opt) => o
       }
     });
 
+    function formatCityRegionLabel(loc) {
+      const zipNum = parseInt(String(loc?.zipCode || '').replace(/\D+/g, '').slice(0, 4), 10);
+      const isCbaCap = zipNum >= 5000 && zipNum <= 5023;
+      const c = String(loc?.city || '').trim();
+      const r = String(loc?.region || '').trim();
+      if (isCbaCap && (!c || c.toLowerCase() === r.toLowerCase() || c === 'Ciudad de Córdoba')) {
+        return 'Ciudad de Córdoba, Córdoba';
+      }
+      if (c && r && c.toLowerCase() !== r.toLowerCase()) {
+        return `${c}, ${r}`;
+      }
+      return c || r;
+    }
+
     function applyDetectedLocationToCheckout(loc) {
       if (!loc || !loc.zipCode) return;
       const cityEl = document.getElementById('co-city');
       const zipEl = document.getElementById('co-zip');
-      const zipNum = parseInt(String(loc.zipCode).replace(/\D+/g, '').slice(0, 4), 10);
-      const isCbaCap = zipNum >= 5000 && zipNum <= 5023;
-      if (cityEl && !cityEl.value && (loc.city || loc.region)) {
-        const c = String(loc.city || '').trim();
-        const r = String(loc.region || '').trim();
-        if (isCbaCap && (!c || c.toLowerCase() === r.toLowerCase())) {
-          cityEl.value = 'Ciudad de Córdoba, Córdoba';
-        } else if (c && r && c.toLowerCase() !== r.toLowerCase()) {
-          cityEl.value = `${c}, ${r}`;
-        } else {
-          cityEl.value = c || r;
-        }
+      const forceUpdate = Boolean(loc.manual);
+      const label = formatCityRegionLabel(loc);
+
+      const shouldUpdateCity = forceUpdate ? (!loc.fromCheckout || !cityManuallyEdited) : (!cityEl.value || !cityManuallyEdited);
+      if (cityEl && label && shouldUpdateCity) {
+        cityEl.value = label;
+        cityManuallyEdited = false;
       }
-      if (zipEl && !zipEl.value) {
+      if (zipEl && !loc.fromCheckout && (forceUpdate || !zipEl.value)) {
+        const changed = zipEl.value !== loc.zipCode;
         zipEl.value = loc.zipCode;
-        refreshShippingQuote(true);
+        if (changed || forceUpdate) {
+          userPickedShipping = false;
+          refreshShippingQuote(true);
+        }
       }
     }
 

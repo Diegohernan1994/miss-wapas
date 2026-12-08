@@ -168,8 +168,9 @@ const STORE_CONFIG = propConfig || (await getStoreData()).storeConfig;
     function renderHeaderLocation(loc) {
       const el = document.getElementById('mw-header-location-text');
       if (!el || !loc) return;
-      const city = loc.city ? `${loc.city} ` : '';
-      el.textContent = `Enviar a ${city}(CP ${loc.zipCode})`;
+      const place = loc.city || loc.region || '';
+      const placeTxt = place ? `${place} ` : '';
+      el.textContent = `Enviar a ${placeTxt}(CP ${loc.zipCode})`;
     }
 
     function publishLocation(loc) {
@@ -182,6 +183,34 @@ const STORE_CONFIG = propConfig || (await getStoreData()).storeConfig;
       return window.__mwLocation || readSavedLocation();
     };
 
+    window.updateMissWapasLocationFromZip = async function (cleanZip, opts = {}) {
+      const clean = String(cleanZip || '').replace(/\D+/g, '').slice(0, 4);
+      if (clean.length !== 4) return null;
+      let city = '';
+      let region = '';
+      try {
+        const res = await fetch(`/api/location?zip=${encodeURIComponent(clean)}`, { cache: 'force-cache' });
+        if (res.ok) {
+          const data = await res.json();
+          city = data.city || '';
+          region = data.region || '';
+        }
+      } catch {}
+      const loc = {
+        city,
+        region,
+        zipCode: clean,
+        manual: opts.manual !== false,
+        fromCheckout: Boolean(opts.fromCheckout),
+        ts: Date.now(),
+      };
+      try {
+        localStorage.setItem(LOC_KEY, JSON.stringify(loc));
+      } catch {}
+      publishLocation(loc);
+      return loc;
+    };
+
     window.promptMissWapasZip = function () {
       const current = window.getMissWapasLocation();
       const input = prompt('Ingresá tu Código Postal de 4 dígitos para calcular el envío:', current?.zipCode || '5000');
@@ -191,17 +220,7 @@ const STORE_CONFIG = propConfig || (await getStoreData()).storeConfig;
         alert('Ingresá un Código Postal argentino válido de 4 números (ej: 5000, 1425, 2000).');
         return;
       }
-      const loc = {
-        city: clean === current?.zipCode ? (current?.city || '') : '',
-        region: '',
-        zipCode: clean,
-        manual: true,
-        ts: Date.now(),
-      };
-      try {
-        localStorage.setItem(LOC_KEY, JSON.stringify(loc));
-      } catch {}
-      publishLocation(loc);
+      window.updateMissWapasLocationFromZip(clean, { manual: true, fromCheckout: false });
     };
 
     const cached = readSavedLocation();

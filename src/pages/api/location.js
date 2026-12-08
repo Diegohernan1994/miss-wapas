@@ -180,7 +180,102 @@ function resolveArZip(rawPostal, city, region) {
   return '1000';
 }
 
+const AR_ZIP_EXACT_MAP = {
+  1000: { city: 'Ciudad Autónoma de Buenos Aires', region: 'Ciudad Autónoma de Buenos Aires' },
+  1425: { city: 'Ciudad Autónoma de Buenos Aires', region: 'Ciudad Autónoma de Buenos Aires' },
+  1900: { city: 'La Plata', region: 'Buenos Aires' },
+  2000: { city: 'Rosario', region: 'Santa Fe' },
+  3000: { city: 'Santa Fe', region: 'Santa Fe' },
+  3100: { city: 'Paraná', region: 'Entre Ríos' },
+  3300: { city: 'Posadas', region: 'Misiones' },
+  3400: { city: 'Corrientes', region: 'Corrientes' },
+  3500: { city: 'Resistencia', region: 'Chaco' },
+  3600: { city: 'Formosa', region: 'Formosa' },
+  4000: { city: 'San Miguel de Tucumán', region: 'Tucumán' },
+  4200: { city: 'Santiago del Estero', region: 'Santiago del Estero' },
+  4400: { city: 'Salta', region: 'Salta' },
+  4600: { city: 'San Salvador de Jujuy', region: 'Jujuy' },
+  4700: { city: 'Catamarca', region: 'Catamarca' },
+  5000: { city: 'Ciudad de Córdoba', region: 'Córdoba' },
+  5152: { city: 'Villa Carlos Paz', region: 'Córdoba' },
+  5300: { city: 'La Rioja', region: 'La Rioja' },
+  5400: { city: 'San Juan', region: 'San Juan' },
+  5500: { city: 'Mendoza', region: 'Mendoza' },
+  5700: { city: 'San Luis', region: 'San Luis' },
+  5800: { city: 'Río Cuarto', region: 'Córdoba' },
+  5900: { city: 'Villa María', region: 'Córdoba' },
+  6300: { city: 'Santa Rosa', region: 'La Pampa' },
+  7600: { city: 'Mar del Plata', region: 'Buenos Aires' },
+  8000: { city: 'Bahía Blanca', region: 'Buenos Aires' },
+  8300: { city: 'Neuquén', region: 'Neuquén' },
+  8400: { city: 'San Carlos de Bariloche', region: 'Río Negro' },
+  9000: { city: 'Comodoro Rivadavia', region: 'Chubut' },
+  9400: { city: 'Río Gallegos', region: 'Santa Cruz' },
+  9410: { city: 'Ushuaia', region: 'Tierra del Fuego' },
+};
+
+function resolveArLocationByZip(rawZip) {
+  const digits = String(rawZip || '').replace(/\D+/g, '').slice(0, 4);
+  if (digits.length !== 4) return null;
+  const n = parseInt(digits, 10);
+  if (AR_ZIP_EXACT_MAP[n]) return AR_ZIP_EXACT_MAP[n];
+  if (n >= 1000 && n <= 1499) {
+    return { city: 'Ciudad Autónoma de Buenos Aires', region: 'Ciudad Autónoma de Buenos Aires' };
+  }
+  if (n >= 5000 && n <= 5023) {
+    return { city: 'Ciudad de Córdoba', region: 'Córdoba' };
+  }
+  if (n >= 2000 && n <= 2099) {
+    return { city: 'Rosario', region: 'Santa Fe' };
+  }
+  if ((n >= 1600 && n <= 1999) || (n >= 2700 && n <= 2999) || (n >= 6000 && n <= 6299) || (n >= 6400 && n <= 8199)) {
+    return { city: '', region: 'Buenos Aires' };
+  }
+  if ((n >= 2100 && n <= 2699) || (n >= 3000 && n <= 3099)) {
+    return { city: '', region: 'Santa Fe' };
+  }
+  if (n >= 3100 && n <= 3299) return { city: '', region: 'Entre Ríos' };
+  if (n >= 3300 && n <= 3399) return { city: '', region: 'Misiones' };
+  if (n >= 3400 && n <= 3499) return { city: '', region: 'Corrientes' };
+  if ((n >= 3500 && n <= 3599) || (n >= 3700 && n <= 3799)) return { city: '', region: 'Chaco' };
+  if (n >= 3600 && n <= 3699) return { city: '', region: 'Formosa' };
+  if (n >= 4000 && n <= 4199) return { city: '', region: 'Tucumán' };
+  if (n >= 4200 && n <= 4399) return { city: '', region: 'Santiago del Estero' };
+  if (n >= 4400 && n <= 4599) return { city: '', region: 'Salta' };
+  if (n >= 4600 && n <= 4699) return { city: '', region: 'Jujuy' };
+  if (n >= 4700 && n <= 4799) return { city: '', region: 'Catamarca' };
+  if ((n >= 5024 && n <= 5299) || (n >= 5800 && n <= 5999)) return { city: '', region: 'Córdoba' };
+  if (n >= 5300 && n <= 5399) return { city: '', region: 'La Rioja' };
+  if (n >= 5400 && n <= 5499) return { city: '', region: 'San Juan' };
+  if (n >= 5500 && n <= 5699) return { city: '', region: 'Mendoza' };
+  if (n >= 5700 && n <= 5799) return { city: '', region: 'San Luis' };
+  if (n >= 6300 && n <= 6399) return { city: '', region: 'La Pampa' };
+  if (n >= 8200 && n <= 8399) return { city: '', region: 'Neuquén' };
+  if (n >= 8400 && n <= 8599) return { city: '', region: 'Río Negro' };
+  if (n >= 9000 && n <= 9299) return { city: '', region: 'Chubut' };
+  if (n >= 9300 && n <= 9409) return { city: '', region: 'Santa Cruz' };
+  if (n >= 9410 && n <= 9499) return { city: '', region: 'Tierra del Fuego' };
+  return null;
+}
+
 export async function GET({ request, clientAddress }) {
+  const reqUrl = new URL(request.url);
+  const queryZip = String(reqUrl.searchParams.get('zip') || '').replace(/\D+/g, '').slice(0, 4);
+  if (queryZip.length === 4) {
+    const resolved = resolveArLocationByZip(queryZip);
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        detected: true,
+        city: resolved?.city || '',
+        region: resolved?.region || '',
+        zipCode: queryZip,
+        countryCode: 'AR',
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=3600' } }
+    );
+  }
+
   const ip = extractClientIp(request, clientAddress);
   const url = ip ? `https://ipwho.is/${encodeURIComponent(ip)}` : 'https://ipwho.is/';
   try {
