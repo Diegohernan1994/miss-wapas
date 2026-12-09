@@ -1,4 +1,5 @@
 ---
+import CompraSeguraWidget from '../components/CompraSeguraWidget.astro';
 const { title = 'Miss Wapas — Blanquería & Descanso | Envíos a Todo el País' } = Astro.props;
 ---
 <!doctype html>
@@ -441,6 +442,7 @@ const { title = 'Miss Wapas — Blanquería & Descanso | Envíos a Todo el País
   </head>
   <body>
     <slot />
+    <CompraSeguraWidget />
     <script is:inline src="https://cdn.jsdelivr.net/npm/swiper@8/swiper-bundle.min.js"></script>
   </body>
 </html>
