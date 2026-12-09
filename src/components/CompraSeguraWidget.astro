@@ -14,7 +14,7 @@
   </span>
   <span class="cs-fab-text">
     <span class="cs-fab-title">Compra Segura</span>
-    <span class="cs-fab-sub">Protegida · MP &amp; WhatsApp</span>
+    <span class="cs-fab-sub">Protegida</span>
   </span>
 </button>
 
@@ -138,18 +138,57 @@
     gap: 10px;
     background: #ffffff;
     color: #141414;
-    border: 1.5px solid rgba(16, 185, 129, 0.35);
+    border: none;
     border-radius: 999px;
-    padding: 8px 15px 8px 9px;
-    box-shadow: 0 8px 22px rgba(20, 20, 20, 0.14);
+    padding: 8px 16px 8px 9px;
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2), 0 8px 22px rgba(20, 20, 20, 0.14);
+    overflow: hidden;
     cursor: pointer;
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
     -webkit-tap-highlight-color: transparent;
+  }
+  .cs-fab::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 240%;
+    aspect-ratio: 1;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg 250deg,
+      rgba(16, 185, 129, 0.28) 280deg,
+      #10b981 315deg,
+      #6ee7b7 338deg,
+      transparent 360deg
+    );
+    transform: translate(-50%, -50%) rotate(0deg);
+    animation: csBorderRun 4.5s linear infinite;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .cs-fab::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border-radius: 999px;
+    background: #ffffff;
+    z-index: 1;
+    pointer-events: none;
+  }
+  @keyframes csBorderRun {
+    to {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-fab::before {
+      animation: none;
+    }
   }
   .cs-fab:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 26px rgba(16, 185, 129, 0.22);
-    border-color: #10b981;
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.4), 0 12px 26px rgba(16, 185, 129, 0.22);
   }
   .cs-fab:active {
     transform: translateY(0) scale(0.97);
@@ -159,6 +198,8 @@
     outline-offset: 3px;
   }
   .cs-fab-icon {
+    position: relative;
+    z-index: 2;
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -172,6 +213,8 @@
     box-shadow: 0 3px 8px rgba(5, 150, 105, 0.32);
   }
   .cs-fab-text {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
