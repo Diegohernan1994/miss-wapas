@@ -5,29 +5,274 @@ const data = (!propProducts || !propAgent) ? await getStoreData() : null;
 const PRODUCTS = propProducts || data.products;
 const AGENT_CONFIG = propAgent || data.agentConfig;
 ---
-<!-- Botón flotante Asesor IA -->
+<!-- Botón flotante Mascota 3D Asesor IA -->
 <button
   id="ai-fab"
   type="button"
   aria-label="Abrir Asesor IA de Miss Wapas"
-  class="position-fixed d-flex align-items-center gap-2 text-white border border-2 border-white shadow-lg"
-  style="bottom: 22px; right: 22px; z-index: 1040; background: var(--rr-color-theme-primary); border-radius: 50px; padding: 12px 20px; font-weight: 700; font-size: 14px; cursor: pointer;"
+  title="Asesor IA · ¿Te ayudo?"
+  class="ai-mascot-fab position-fixed border-0 bg-transparent p-0"
+  style="z-index: 1040; cursor: pointer;"
 >
-  <i class="fa-solid fa-wand-magic-sparkles"></i>
-  <span>Asesor IA · ¿Te ayudo?</span>
+  <span class="ai-mascot-bubble" aria-hidden="true">¿Te ayudo?</span>
+  <svg
+    class="ai-mascot-svg"
+    viewBox="0 0 120 120"
+    width="100%"
+    height="100%"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <defs>
+      <!-- Sombra de piso -->
+      <radialGradient id="mw-fab-floor-shadow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#3A1228" stop-opacity="0.30" />
+        <stop offset="60%" stop-color="#3A1228" stop-opacity="0.12" />
+        <stop offset="100%" stop-color="#3A1228" stop-opacity="0" />
+      </radialGradient>
+
+      <!-- Cuerpo almohadita 3D clay/plush -->
+      <radialGradient id="mw-fab-body-grad" cx="34%" cy="28%" r="76%" fx="30%" fy="24%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="38%" stop-color="#FFF7FB" />
+        <stop offset="72%" stop-color="#F6D5E6" />
+        <stop offset="100%" stop-color="#DCA2C0" />
+      </radialGradient>
+
+      <!-- Brillo especular 3D cuerpo -->
+      <linearGradient id="mw-fab-body-gloss" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.90" />
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+      </linearGradient>
+
+      <!-- Manitos 3D -->
+      <radialGradient id="mw-fab-hand-grad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="65%" stop-color="#F8DCEB" />
+        <stop offset="100%" stop-color="#DFA5C3" />
+      </radialGradient>
+
+      <!-- Gorrito 3D rosa Miss Wapas -->
+      <radialGradient id="mw-fab-hat-grad" cx="32%" cy="28%" r="76%">
+        <stop offset="0%" stop-color="#FF97C6" />
+        <stop offset="48%" stop-color="#E84B8A" />
+        <stop offset="100%" stop-color="#9E1A52" />
+      </radialGradient>
+
+      <!-- Borde y pompón blanco 3D -->
+      <radialGradient id="mw-fab-pom-grad" cx="35%" cy="30%" r="72%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="65%" stop-color="#F8EAF1" />
+        <stop offset="100%" stop-color="#D9B2C6" />
+      </radialGradient>
+
+      <!-- Esclerótica 3D -->
+      <radialGradient id="mw-fab-sclera-grad" cx="38%" cy="30%" r="72%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="75%" stop-color="#F5EEF4" />
+        <stop offset="100%" stop-color="#DFCEDB" />
+      </radialGradient>
+
+      <!-- Iris/Pupila 3D -->
+      <radialGradient id="mw-fab-iris-grad" cx="35%" cy="30%" r="72%">
+        <stop offset="0%" stop-color="#4B2852" />
+        <stop offset="55%" stop-color="#27122D" />
+        <stop offset="100%" stop-color="#120716" />
+      </radialGradient>
+
+      <!-- Mejillas sonrosadas -->
+      <radialGradient id="mw-fab-blush-grad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FF6BA6" stop-opacity="0.58" />
+        <stop offset="65%" stop-color="#FF6BA6" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#FF6BA6" stop-opacity="0" />
+      </radialGradient>
+
+      <!-- Clip paths para ojitos -->
+      <clipPath id="mw-fab-eye-clip-l">
+        <circle cx="45" cy="63" r="10.2" />
+      </clipPath>
+      <clipPath id="mw-fab-eye-clip-r">
+        <circle cx="75" cy="63" r="10.2" />
+      </clipPath>
+    </defs>
+
+    <!-- Sombra en el piso sincronizada -->
+    <ellipse id="mw-fab-shadow" class="mw-shadow" cx="60" cy="111" rx="28" ry="6.2" fill="url(#mw-fab-floor-shadow)" />
+
+    <!-- Grupo flotante principal -->
+    <g class="mw-float-body">
+      <!-- Estrellita brillante arriba a la izquierda -->
+      <g class="mw-star" transform="translate(20, 26)">
+        <path
+          d="M 0 -7 C 1.2 -1.8 1.8 -1.2 7 0 C 1.8 1.2 1.2 1.8 0 7 C -1.2 1.8 -1.8 1.2 -7 0 C -1.8 -1.2 -1.2 -1.8 0 -7 Z"
+          fill="#FF82B6"
+        />
+        <circle cx="0" cy="0" r="1.7" fill="#FFFFFF" />
+      </g>
+
+      <!-- Manito izquierda -->
+      <ellipse cx="19.5" cy="72" rx="7.2" ry="5.6" transform="rotate(-22 19.5 72)" fill="url(#mw-fab-hand-grad)" />
+
+      <!-- Manito derecha (saluda en hover) -->
+      <g class="mw-hand-wave">
+        <ellipse cx="100.5" cy="70" rx="7.2" ry="5.6" transform="rotate(24 100.5 70)" fill="url(#mw-fab-hand-grad)" />
+      </g>
+
+      <!-- Cuerpo almohadita mullida 3D -->
+      <path
+        d="M 27 33
+           C 38 27.5 82 27.5 93 33
+           C 101.5 37.5 103.5 50 101.5 64
+           C 103.5 78 101.5 90.5 93 95
+           C 82 100.5 38 100.5 27 95
+           C 18.5 90.5 16.5 78 18.5 64
+           C 16.5 50 18.5 37.5 27 33 Z"
+        fill="url(#mw-fab-body-grad)"
+      />
+
+      <!-- Costura/ribete sutil rosa Miss Wapas -->
+      <path
+        d="M 30 36.5
+           C 40 31.8 80 31.8 90 36.5
+           C 97 40.3 98.6 51.5 97 64
+           C 98.6 76.5 97 87.7 90 91.5
+           C 80 96.2 40 96.2 30 91.5
+           C 23 87.7 21.4 76.5 23 64
+           C 21.4 51.5 23 40.3 30 36.5 Z"
+        fill="none"
+        stroke="#E84B8A"
+        stroke-opacity="0.22"
+        stroke-width="1.3"
+        stroke-dasharray="3.5 3.5"
+      />
+
+      <!-- Brillo especular 3D superior izquierdo -->
+      <path
+        d="M 28 41 C 35 33 56 31.5 69 33.5 C 55 36.5 36 40 27 51 C 25.5 47.5 26 43.5 28 41 Z"
+        fill="url(#mw-fab-body-gloss)"
+      />
+
+      <!-- Gorrito de dormir 3D rosa Miss Wapas -->
+      <g transform="translate(62, 10) rotate(14)">
+        <!-- Cuerpo del gorrito -->
+        <path
+          d="M 0 22 C 6 4 24 -2 36 9 C 28 11 27 18 29 24 C 19 25 9 25 0 22 Z"
+          fill="url(#mw-fab-hat-grad)"
+        />
+        <!-- Brillo del gorrito -->
+        <path
+          d="M 6 18 C 10 8 20 4 27 7 C 19 8.5 13 13 10 19 Z"
+          fill="#FFFFFF"
+          fill-opacity="0.32"
+        />
+        <!-- Borde blanco mullido -->
+        <rect x="-2" y="19" width="33" height="8" rx="4" fill="url(#mw-fab-pom-grad)" />
+        <!-- Pompón 3D que se balancea -->
+        <g class="mw-pom">
+          <circle cx="36" cy="11" r="6.2" fill="url(#mw-fab-pom-grad)" />
+          <circle cx="34.2" cy="9" r="1.8" fill="#FFFFFF" fill-opacity="0.9" />
+        </g>
+      </g>
+
+      <!-- Grupo facial con micro-paralaje 3D -->
+      <g id="mw-face-tilt">
+        <!-- Mejillas sonrosadas -->
+        <ellipse cx="34.5" cy="74" rx="7.8" ry="4.6" fill="url(#mw-fab-blush-grad)" />
+        <ellipse cx="85.5" cy="74" rx="7.8" ry="4.6" fill="url(#mw-fab-blush-grad)" />
+
+        <!-- Ojo izquierdo 3D -->
+        <g>
+          <circle cx="45" cy="63" r="11.2" fill="#DCACC5" fill-opacity="0.45" />
+          <circle cx="45" cy="63" r="10.2" fill="url(#mw-fab-sclera-grad)" />
+          <g clip-path="url(#mw-fab-eye-clip-l)">
+            <g id="mw-eye-l-pupil">
+              <circle cx="45" cy="63.2" r="7.2" fill="url(#mw-fab-iris-grad)" />
+              <!-- Reflejo inferior luminoso estilo Pixar/3D -->
+              <path d="M 39.8 66.2 A 5.6 4.4 0 0 0 50.2 66.2 A 6.4 3.4 0 0 1 39.8 66.2 Z" fill="#FF8EC2" fill-opacity="0.65" />
+              <!-- Doble destello especular -->
+              <circle cx="42.1" cy="60.1" r="2.6" fill="#FFFFFF" />
+              <circle cx="47.8" cy="66.2" r="1.05" fill="#FFFFFF" fill-opacity="0.92" />
+            </g>
+            <!-- Párpado para parpadeo -->
+            <rect class="mw-eyelid" x="33" y="51" width="24" height="24" rx="8" fill="#FBE8F2" />
+          </g>
+          <circle cx="45" cy="63" r="10.2" fill="none" stroke="#C98EAD" stroke-opacity="0.45" stroke-width="0.9" />
+        </g>
+
+        <!-- Ojo derecho 3D -->
+        <g>
+          <circle cx="75" cy="63" r="11.2" fill="#DCACC5" fill-opacity="0.45" />
+          <circle cx="75" cy="63" r="10.2" fill="url(#mw-fab-sclera-grad)" />
+          <g clip-path="url(#mw-fab-eye-clip-r)">
+            <g id="mw-eye-r-pupil">
+              <circle cx="75" cy="63.2" r="7.2" fill="url(#mw-fab-iris-grad)" />
+              <path d="M 69.8 66.2 A 5.6 4.4 0 0 0 80.2 66.2 A 6.4 3.4 0 0 1 69.8 66.2 Z" fill="#FF8EC2" fill-opacity="0.65" />
+              <circle cx="72.1" cy="60.1" r="2.6" fill="#FFFFFF" />
+              <circle cx="77.8" cy="66.2" r="1.05" fill="#FFFFFF" fill-opacity="0.92" />
+            </g>
+            <rect class="mw-eyelid" x="63" y="51" width="24" height="24" rx="8" fill="#FBE8F2" />
+          </g>
+          <circle cx="75" cy="63" r="10.2" fill="none" stroke="#C98EAD" stroke-opacity="0.45" stroke-width="0.9" />
+        </g>
+
+        <!-- Sonrisa tierna -->
+        <path
+          class="mw-smile"
+          d="M 54.5 74.2 Q 60 79.5 65.5 74.2"
+          fill="none"
+          stroke="#6A3350"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </g>
+    </g>
+  </svg>
 </button>
 
 <!-- Ventana de Chat IA -->
 <div
   id="ai-drawer"
-  class="position-fixed bg-white rounded-3 shadow-lg border d-none flex-column overflow-hidden"
-  style="bottom: 84px; right: 22px; z-index: 1080; width: min(410px, calc(100vw - 32px)); max-height: 76vh;"
+  class="ai-mascot-drawer position-fixed bg-white rounded-3 shadow-lg border d-none flex-column overflow-hidden"
+  style="z-index: 1080; width: min(410px, calc(100vw - 32px)); max-height: 74vh;"
 >
   <!-- Cabecera -->
   <div class="text-white px-3 py-3 d-flex align-items-center justify-content-between" style="background: #141414;">
     <div class="d-flex align-items-center gap-2">
-      <div class="rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 36px; height: 36px; background: var(--rr-color-theme-primary);">
-        <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 14px;"></i>
+      <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background: rgba(232, 75, 138, 0.16); border: 1px solid rgba(255, 255, 255, 0.18);">
+        <svg viewBox="0 0 120 120" width="34" height="34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="mw-hdr-body-grad" cx="34%" cy="28%" r="76%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="45%" stop-color="#FFF5FA" />
+              <stop offset="100%" stop-color="#E7B3CD" />
+            </radialGradient>
+            <radialGradient id="mw-hdr-hat-grad" cx="32%" cy="28%" r="76%">
+              <stop offset="0%" stop-color="#FF97C6" />
+              <stop offset="55%" stop-color="#E84B8A" />
+              <stop offset="100%" stop-color="#9E1A52" />
+            </radialGradient>
+            <radialGradient id="mw-hdr-iris-grad" cx="35%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#4B2852" />
+              <stop offset="100%" stop-color="#140818" />
+            </radialGradient>
+          </defs>
+          <path
+            d="M 27 34 C 38 28.5 82 28.5 93 34 C 101 38.5 103 50 101 64 C 103 78 101 89.5 93 94 C 82 99.5 38 99.5 27 94 C 19 89.5 17 78 19 64 C 17 50 19 38.5 27 34 Z"
+            fill="url(#mw-hdr-body-grad)"
+          />
+          <g transform="translate(62, 11) rotate(14)">
+            <path d="M 0 22 C 6 4 24 -2 36 9 C 28 11 27 18 29 24 C 19 25 9 25 0 22 Z" fill="url(#mw-hdr-hat-grad)" />
+            <rect x="-2" y="19" width="33" height="8" rx="4" fill="#FFFFFF" />
+            <circle cx="36" cy="11" r="6" fill="#FFFFFF" />
+          </g>
+          <circle cx="45" cy="63" r="10" fill="#FFFFFF" />
+          <circle cx="45" cy="63.2" r="7" fill="url(#mw-hdr-iris-grad)" />
+          <circle cx="42.2" cy="60.2" r="2.4" fill="#FFFFFF" />
+          <circle cx="75" cy="63" r="10" fill="#FFFFFF" />
+          <circle cx="75" cy="63.2" r="7" fill="url(#mw-hdr-iris-grad)" />
+          <circle cx="72.2" cy="60.2" r="2.4" fill="#FFFFFF" />
+          <path d="M 54.5 74.5 Q 60 79.5 65.5 74.5" fill="none" stroke="#6A3350" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
       </div>
       <div>
         <div class="fw-bold" style="font-size: 14px; line-height: 1.2;">{AGENT_CONFIG.agentName || 'Asesora Miss Wapas IA'}</div>
@@ -98,6 +343,186 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
 </div>
 
 <style>
+  .ai-mascot-fab {
+    bottom: 16px;
+    right: 16px;
+    width: 84px;
+    height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ai-mascot-fab:focus-visible {
+    outline: 2px solid var(--rr-color-theme-primary);
+    outline-offset: 4px;
+    border-radius: 50%;
+  }
+  .ai-mascot-svg {
+    overflow: visible;
+    filter: drop-shadow(0 8px 14px rgba(58, 18, 40, 0.22));
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ai-mascot-fab:hover .ai-mascot-svg {
+    transform: scale(1.08) rotate(-3deg);
+  }
+  .ai-mascot-fab:active .ai-mascot-svg {
+    transform: scale(0.95);
+  }
+
+  /* Globito sutil solo en hover (oculto si el chat está abierto) */
+  .ai-mascot-bubble {
+    position: absolute;
+    right: calc(100% + 6px);
+    top: 50%;
+    transform: translateY(-50%) translateX(6px) scale(0.92);
+    background: #141414;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(20, 20, 20, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.22s ease;
+  }
+  .ai-mascot-bubble::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    background: #141414;
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .ai-mascot-fab:hover:not(.is-open) .ai-mascot-bubble {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1);
+  }
+
+  .ai-mascot-drawer {
+    bottom: 106px;
+    right: 20px;
+  }
+
+  @media (max-width: 576px) {
+    .ai-mascot-fab {
+      bottom: 12px;
+      right: 12px;
+      width: 72px;
+      height: 72px;
+    }
+    .ai-mascot-bubble {
+      display: none;
+    }
+    .ai-mascot-drawer {
+      bottom: 92px;
+      right: 16px;
+    }
+  }
+
+  @keyframes aiMascotFloat {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-5.5px);
+    }
+  }
+  @keyframes aiMascotShadow {
+    0%, 100% {
+      transform: scaleX(1);
+      opacity: 0.92;
+    }
+    50% {
+      transform: scaleX(0.84);
+      opacity: 0.58;
+    }
+  }
+  @keyframes aiPomSway {
+    0%, 100% {
+      transform: rotate(-5deg);
+    }
+    50% {
+      transform: rotate(7deg);
+    }
+  }
+  @keyframes aiStarTwinkle {
+    0%, 100% {
+      transform: translate(20px, 26px) scale(0.85) rotate(0deg);
+      opacity: 0.7;
+    }
+    50% {
+      transform: translate(20px, 26px) scale(1.14) rotate(12deg);
+      opacity: 1;
+    }
+  }
+  @keyframes aiHandWave {
+    0%, 100% {
+      transform: rotate(0deg);
+    }
+    30% {
+      transform: rotate(-18deg);
+    }
+    60% {
+      transform: rotate(10deg);
+    }
+  }
+
+  .mw-float-body {
+    animation: aiMascotFloat 3.4s ease-in-out infinite;
+    transform-origin: center center;
+  }
+  .mw-shadow {
+    animation: aiMascotShadow 3.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center center;
+  }
+  .mw-pom {
+    animation: aiPomSway 2.8s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+  .mw-star {
+    animation: aiStarTwinkle 2.6s ease-in-out infinite;
+  }
+  .mw-hand-wave {
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+  .ai-mascot-fab:hover .mw-hand-wave {
+    animation: aiHandWave 0.7s ease-in-out 2;
+  }
+
+  /* Párpados */
+  .mw-eyelid {
+    transform-box: fill-box;
+    transform-origin: top center;
+    transform: scaleY(0);
+    transition: transform 0.085s ease-in-out;
+  }
+  .ai-mascot-svg.is-blinking .mw-eyelid {
+    transform: scaleY(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mw-float-body,
+    .mw-shadow,
+    .mw-pom,
+    .mw-star,
+    .ai-mascot-fab:hover .mw-hand-wave {
+      animation: none !important;
+    }
+    .ai-mascot-svg,
+    .ai-mascot-fab {
+      transition: none !important;
+    }
+  }
+
   @keyframes aiMicPulse {
     0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.55); }
     70% { box-shadow: 0 0 0 8px rgba(220, 53, 69, 0); }
@@ -118,8 +543,114 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     const micBtn = document.getElementById('ai-mic');
     const voiceStatus = document.getElementById('ai-voice-status');
     const messagesBox = document.getElementById('ai-messages');
+    const mascotSvg = fab?.querySelector('.ai-mascot-svg');
+    const eyeLeftPupil = document.getElementById('mw-eye-l-pupil');
+    const eyeRightPupil = document.getElementById('mw-eye-r-pupil');
+    const faceTilt = document.getElementById('mw-face-tilt');
 
     const history = [];
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let isThinking = false;
+
+    // Seguimiento de ojitos 3D + parpadeo natural + mirada autónoma en móvil/reposo
+    (function initMascotEyes() {
+      if (!fab || !mascotSvg || !eyeLeftPupil || !eyeRightPupil || prefersReducedMotion) return;
+
+      const MAX_X = 3.2;
+      const MAX_Y = 2.6;
+      const IDLE_GAZES = [
+        [0, 0],
+        [-2.2, -0.7],
+        [1.4, -0.6],
+        [-1.8, 0.9],
+        [0.4, -1.3],
+        [-2.6, 0.2]
+      ];
+
+      let targetX = 0;
+      let targetY = 0;
+      let curX = 0;
+      let curY = 0;
+      let lastPointerAt = 0;
+      let idleIdx = 0;
+      let blinkTimer = null;
+
+      function applyEyeTransform(x, y) {
+        const tx = x.toFixed(2);
+        const ty = y.toFixed(2);
+        eyeLeftPupil.setAttribute('transform', `translate(${tx}, ${ty})`);
+        eyeRightPupil.setAttribute('transform', `translate(${tx}, ${ty})`);
+        if (faceTilt) {
+          faceTilt.setAttribute('transform', `translate(${(x * 0.32).toFixed(2)}, ${(y * 0.28).toFixed(2)})`);
+        }
+      }
+
+      function tick() {
+        if (isThinking || isListening) {
+          targetX = -0.6;
+          targetY = -1.9;
+        }
+        curX += (targetX - curX) * 0.14;
+        curY += (targetY - curY) * 0.14;
+        applyEyeTransform(curX, curY);
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          if (e.pointerType && e.pointerType !== 'mouse') return;
+          const rect = fab.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = e.clientX - cx;
+          const dy = e.clientY - cy;
+          const dist = Math.hypot(dx, dy) || 1;
+          const strength = Math.min(1, dist / 260);
+          targetX = (dx / dist) * MAX_X * strength;
+          targetY = (dy / dist) * MAX_Y * strength;
+          lastPointerAt = Date.now();
+        },
+        { passive: true }
+      );
+
+      setInterval(() => {
+        if (isThinking || isListening) return;
+        if (Date.now() - lastPointerAt < 2600) return;
+        idleIdx = (idleIdx + 1 + Math.floor(Math.random() * 2)) % IDLE_GAZES.length;
+        const [gx, gy] = IDLE_GAZES[idleIdx];
+        targetX = gx;
+        targetY = gy;
+      }, 2700);
+
+      function scheduleBlink() {
+        const delay = 3200 + Math.random() * 2400;
+        blinkTimer = setTimeout(() => {
+          mascotSvg.classList.add('is-blinking');
+          setTimeout(() => {
+            mascotSvg.classList.remove('is-blinking');
+            if (Math.random() < 0.25) {
+              setTimeout(() => {
+                mascotSvg.classList.add('is-blinking');
+                setTimeout(() => {
+                  mascotSvg.classList.remove('is-blinking');
+                  scheduleBlink();
+                }, 130);
+              }, 140);
+            } else {
+              scheduleBlink();
+            }
+          }, 145);
+        }, delay);
+      }
+
+      scheduleBlink();
+      requestAnimationFrame(tick);
+      window.addEventListener('pagehide', () => {
+        if (blinkTimer) clearTimeout(blinkTimer);
+      });
+    })();
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListening = false;
@@ -233,6 +764,7 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     window.openMissWapasAI = function (prefill) {
       drawer.classList.remove('d-none');
       drawer.classList.add('d-flex');
+      fab?.classList.add('is-open');
       if (prefill) {
         input.value = prefill;
         input.focus();
@@ -243,6 +775,7 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       const isHidden = drawer.classList.contains('d-none');
       drawer.classList.toggle('d-none', !isHidden);
       drawer.classList.toggle('d-flex', isHidden);
+      fab.classList.toggle('is-open', isHidden);
       if (isHidden) input.focus();
     });
 
@@ -256,6 +789,7 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       }
       drawer.classList.add('d-none');
       drawer.classList.remove('d-flex');
+      fab?.classList.remove('is-open');
     });
 
     document.querySelectorAll('.ai-chip').forEach((btn) => {
@@ -386,6 +920,7 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     async function sendMessage(text) {
       appendUserBubble(text);
       history.push({ role: 'user', content: text });
+      isThinking = true;
       appendTyping();
 
       try {
@@ -403,6 +938,8 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
           recommendedIds: [],
           action: null
         });
+      } finally {
+        isThinking = false;
       }
     }
   })();
