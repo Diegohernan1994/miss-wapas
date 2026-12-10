@@ -229,117 +229,109 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
   </svg>
 </button>
 
-<!-- Ventana de Chat IA -->
+<!-- Ventana de Chat IA (diseño editorial glassmorphic estilo AIComposer) -->
 <div
   id="ai-drawer"
-  class="ai-mascot-drawer position-fixed bg-white rounded-3 shadow-lg border d-none flex-column overflow-hidden"
-  style="z-index: 1080; width: min(410px, calc(100vw - 32px)); max-height: 74vh;"
+  class="ai-mascot-drawer ai-composer-shell position-fixed d-none flex-column overflow-hidden"
+  style="z-index: 1080;"
+  role="dialog"
+  aria-label="Asesora Miss Wapas IA"
 >
-  <!-- Cabecera -->
-  <div class="text-white px-3 py-3 d-flex align-items-center justify-content-between" style="background: #141414;">
-    <div class="d-flex align-items-center gap-2">
-      <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background: rgba(232, 75, 138, 0.16); border: 1px solid rgba(255, 255, 255, 0.18);">
-        <svg viewBox="0 0 120 120" width="34" height="34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="mw-hdr-body-grad" cx="34%" cy="28%" r="76%">
-              <stop offset="0%" stop-color="#FFFFFF" />
-              <stop offset="45%" stop-color="#FFF5FA" />
-              <stop offset="100%" stop-color="#E7B3CD" />
-            </radialGradient>
-            <radialGradient id="mw-hdr-hat-grad" cx="32%" cy="28%" r="76%">
-              <stop offset="0%" stop-color="#FF97C6" />
-              <stop offset="55%" stop-color="#E84B8A" />
-              <stop offset="100%" stop-color="#9E1A52" />
-            </radialGradient>
-            <radialGradient id="mw-hdr-iris-grad" cx="35%" cy="30%" r="72%">
-              <stop offset="0%" stop-color="#4B2852" />
-              <stop offset="100%" stop-color="#140818" />
-            </radialGradient>
-          </defs>
-          <path
-            d="M 27 34 C 38 28.5 82 28.5 93 34 C 101 38.5 103 50 101 64 C 103 78 101 89.5 93 94 C 82 99.5 38 99.5 27 94 C 19 89.5 17 78 19 64 C 17 50 19 38.5 27 34 Z"
-            fill="url(#mw-hdr-body-grad)"
-          />
-          <g transform="translate(62, 11) rotate(14)">
-            <path d="M 0 22 C 6 4 24 -2 36 9 C 28 11 27 18 29 24 C 19 25 9 25 0 22 Z" fill="url(#mw-hdr-hat-grad)" />
-            <rect x="-2" y="19" width="33" height="8" rx="4" fill="#FFFFFF" />
-            <circle cx="36" cy="11" r="6" fill="#FFFFFF" />
-          </g>
-          <circle cx="45" cy="63" r="10" fill="#FFFFFF" />
-          <circle cx="45" cy="63.2" r="7" fill="url(#mw-hdr-iris-grad)" />
-          <circle cx="42.2" cy="60.2" r="2.4" fill="#FFFFFF" />
-          <circle cx="75" cy="63" r="10" fill="#FFFFFF" />
-          <circle cx="75" cy="63.2" r="7" fill="url(#mw-hdr-iris-grad)" />
-          <circle cx="72.2" cy="60.2" r="2.4" fill="#FFFFFF" />
-          <path d="M 54.5 74.5 Q 60 79.5 65.5 74.5" fill="none" stroke="#6A3350" stroke-width="2.4" stroke-linecap="round" />
-        </svg>
-      </div>
-      <div>
-        <div class="fw-bold" style="font-size: 14px; line-height: 1.2;">{AGENT_CONFIG.agentName || 'Asesora Miss Wapas IA'}</div>
-      </div>
+  <!-- Barra superior minimalista -->
+  <div class="ai-top-bar">
+    <div class="ai-top-brand">
+      <span class="ai-top-dot" aria-hidden="true"></span>
+      <span class="ai-top-title">{AGENT_CONFIG.agentName || 'Asesora Miss Wapas IA'}</span>
     </div>
-    <button id="ai-close" type="button" class="btn-close btn-close-white" aria-label="Cerrar"></button>
+    <button id="ai-close" type="button" class="ai-close-circle" aria-label="Cerrar chat">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+    </button>
   </div>
 
-  <!-- Mensajes -->
-  <div id="ai-messages" class="flex-grow-1 overflow-auto p-3 d-flex flex-column gap-2" style="background: #F6F6F7; font-size: 13px;">
-    <div class="bg-white border rounded-3 p-3 shadow-sm">
-      <p class="mb-0" style="color: #141414; line-height: 1.5;">
+  <!-- Área de conversación con desvanecimiento superior/inferior -->
+  <div id="ai-messages" class="ai-scroll-area" aria-live="polite">
+    <!-- Estado inicial centrado -->
+    <div id="ai-hello" class="ai-hello-view">
+      <div class="ai-orb-wrap" aria-hidden="true">
+        <span class="ai-orb-glow"></span>
+        <span class="ai-orb-shadow"></span>
+        <canvas id="ai-hero-orb" class="ai-orb-canvas" width="80" height="80"></canvas>
+      </div>
+      <p class="ai-hello-heading">¿En qué te ayudo hoy?</p>
+      <p class="ai-hello-sub">
         {AGENT_CONFIG.welcomeMessage || '¡Hola! Soy la asesora virtual de Miss Wapas (envíos a todo el país).'}
       </p>
+      <div class="ai-suggestions" id="ai-quick-prompts">
+        <button type="button" data-prompt="¿Cómo funciona la Compra Segura con Mercado Pago y el seguimiento por WhatsApp?" class="ai-chip ai-suggestion-pill">
+          Compra Segura
+        </button>
+        <button type="button" data-prompt="¿Qué almohada me recomendás si duermo de costado?" class="ai-chip ai-suggestion-pill">
+          Duermo de costado
+        </button>
+        <button type="button" data-prompt="Diferencia entre sábanas percal 200 y satén 300 hilos" class="ai-chip ai-suggestion-pill">
+          Percal vs. Satén
+        </button>
+        <button type="button" data-prompt="Quiero comprar la Almohada Fresh Gel" class="ai-chip ai-suggestion-pill">
+          Probar sin stock (Fresh Gel)
+        </button>
+        <button type="button" data-prompt="Quiero pedir el Pack Cama Lista 2 plazas y pagar" class="ai-chip ai-suggestion-pill">
+          Pedir Combo + Ir a pagar
+        </button>
+      </div>
     </div>
 
-    <div class="d-flex flex-wrap gap-1 pt-1" id="ai-quick-prompts">
-      <button type="button" data-prompt="¿Cómo funciona la Compra Segura con Mercado Pago y el seguimiento por WhatsApp?" class="ai-chip btn btn-sm btn-light border rounded-pill fw-semibold" style="font-size: 11px;">
-        Compra Segura
-      </button>
-      <button type="button" data-prompt="¿Qué almohada me recomendás si duermo de costado?" class="ai-chip btn btn-sm btn-light border rounded-pill" style="font-size: 11px;">
-        Duermo de costado
-      </button>
-      <button type="button" data-prompt="Diferencia entre sábanas percal 200 y satén 300 hilos" class="ai-chip btn btn-sm btn-light border rounded-pill" style="font-size: 11px;">
-        Percal vs. Satén
-      </button>
-      <button type="button" data-prompt="Quiero comprar la Almohada Fresh Gel" class="ai-chip btn btn-sm btn-light border rounded-pill" style="font-size: 11px;">
-        Probar sin stock (Fresh Gel)
-      </button>
-      <button type="button" data-prompt="Quiero pedir el Pack Cama Lista 2 plazas y pagar" class="ai-chip btn btn-sm btn-light border rounded-pill" style="font-size: 11px;">
-        Pedir Combo + Ir a pagar
-      </button>
-    </div>
+    <!-- Hilo de mensajes -->
+    <div id="ai-thread" class="ai-thread-list d-none"></div>
   </div>
 
   <!-- Estado de voz -->
-  <div id="ai-voice-status" class="d-none px-3 py-1 border-top bg-light text-muted" style="font-size: 11px;"></div>
+  <div id="ai-voice-status" class="ai-voice-bar d-none"></div>
 
-  <!-- Input -->
-  <form id="ai-form" class="p-2 bg-white border-top d-flex align-items-center gap-2">
-    <input
-      id="ai-input"
-      type="text"
-      autocomplete="off"
-      placeholder="Escribí o dictá tu consulta..."
-      class="form-control form-control-sm"
-    />
-    <button
-      type="button"
-      id="ai-mic"
-      class="btn btn-sm btn-outline-secondary d-none"
-      title="Consultar por voz"
-      aria-label="Consultar por voz"
-      style="flex-shrink: 0;"
-    >
-      <i class="fa-solid fa-microphone"></i>
-    </button>
-    <button
-      type="submit"
-      id="ai-send"
-      class="btn btn-sm text-white px-3 fw-bold"
-      style="background: var(--rr-color-theme-primary); flex-shrink: 0;"
-      aria-label="Enviar consulta"
-    >
-      <i class="fa-solid fa-paper-plane"></i>
-    </button>
-  </form>
+  <!-- Composer inferior elevado -->
+  <div class="ai-composer-outer">
+    <form id="ai-form" class="ai-composer-card">
+      <div class="ai-composer-input-wrap">
+        <textarea
+          id="ai-input"
+          rows="1"
+          autocomplete="off"
+          placeholder="Escribí o dictá tu consulta..."
+          aria-label="Consulta para el Asesor IA"
+          class="ai-composer-textarea"
+        ></textarea>
+      </div>
+      <div class="ai-composer-toolbar">
+        <span class="ai-composer-hint">Asesoría Miss Wapas</span>
+        <div class="ai-composer-actions">
+          <button
+            type="button"
+            id="ai-mic"
+            class="ai-tool-circle ai-mic-btn d-none"
+            title="Consultar por voz"
+            aria-label="Consultar por voz"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 10a7 7 0 0014 0M12 17v4M8 21h8" />
+            </svg>
+          </button>
+          <button
+            type="submit"
+            id="ai-send"
+            class="ai-send-circle"
+            aria-label="Enviar consulta"
+            disabled
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5M6 11l6-6 6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
 </div>
 
 <style>
@@ -523,13 +515,332 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     }
   }
 
-  @keyframes aiMicPulse {
-    0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.55); }
-    70% { box-shadow: 0 0 0 8px rgba(220, 53, 69, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+  /* === Ventana Chat IA estilo AIComposer === */
+  .ai-composer-shell {
+    width: min(440px, calc(100vw - 24px));
+    max-height: min(76vh, 580px);
+    background: #ffffff;
+    color: #1d1d1f;
+    border-radius: 26px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 24px 48px -18px rgba(0, 0, 0, 0.34);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter, system-ui, sans-serif;
   }
-  .ai-mic-listening {
+  .ai-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 6px;
+    flex-shrink: 0;
+  }
+  .ai-top-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ai-top-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #E84B8A, #8c5cff);
+    box-shadow: 0 0 8px rgba(232, 75, 138, 0.45);
+  }
+  .ai-top-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d1d1f;
+    letter-spacing: -0.01em;
+  }
+  .ai-close-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.05);
+    color: #6e6e73;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .ai-close-circle:hover {
+    background: rgba(0, 0, 0, 0.09);
+    color: #1d1d1f;
+  }
+
+  .ai-scroll-area {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 240px;
+    max-height: 360px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 18px 16px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+  .ai-hello-view {
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 4px 12px;
+  }
+  .ai-orb-wrap {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  .ai-orb-wrap-sm {
+    width: 22px;
+    height: 22px;
+  }
+  .ai-orb-glow {
+    position: absolute;
+    inset: -45%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(140, 92, 255, 0.28), rgba(232, 75, 138, 0.14) 45%, rgba(140, 92, 255, 0) 70%);
+    filter: blur(5px);
+    pointer-events: none;
+  }
+  .ai-orb-shadow {
+    position: absolute;
+    left: 50%;
+    width: 80%;
+    height: 16%;
+    bottom: -10%;
+    margin-left: -40%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(40, 20, 90, 0.35), rgba(40, 20, 90, 0) 70%);
+    filter: blur(1.5px);
+    pointer-events: none;
+  }
+  .ai-orb-canvas {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-hello-heading {
+    margin: 14px 0 4px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #1d1d1f;
+    letter-spacing: -0.025em;
+  }
+  .ai-hello-sub {
+    margin: 0;
+    max-width: 340px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #6e6e73;
+  }
+  .ai-suggestions {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+  }
+  .ai-suggestion-pill {
+    border: none;
+    border-radius: 999px;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    font-size: 12.2px;
+    font-weight: 500;
+    padding: 7px 13px;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.15s ease;
+  }
+  .ai-suggestion-pill:hover {
+    background: #ececef;
+    transform: translateY(-1px);
+  }
+
+  .ai-thread-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 4px 0 8px;
+  }
+  .ai-user-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .ai-user-bubble {
+    max-width: 85%;
+    background: #f0f0f3;
+    color: #1d1d1f;
+    border-radius: 20px 20px 6px 20px;
+    padding: 10px 15px;
+    font-size: 13.8px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+  }
+  .ai-reply-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+  }
+  .ai-reply-body {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .ai-reply-text {
+    font-size: 13.8px;
+    line-height: 1.6;
+    color: #1d1d1f;
+  }
+  .ai-thinking-shimmer {
+    display: inline-block;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: transparent;
+    background-image: linear-gradient(90deg, #86868b 0%, #86868b 40%, #1d1d1f 50%, #86868b 60%, #86868b 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: aicShimmer 1.6s linear infinite;
+  }
+  @keyframes aicShimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -150% 0; }
+  }
+  .ai-reply-actions {
+    margin-top: 6px;
+    display: flex;
+    gap: 4px;
+  }
+  .ai-copy-btn {
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #86868b;
+    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .ai-copy-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: #1d1d1f;
+  }
+
+  .ai-voice-bar {
+    padding: 6px 16px;
+    font-size: 11.5px;
+    color: #6e6e73;
+    background: #fafafa;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+  }
+  .ai-voice-bar.is-error {
+    color: #c92a2a;
+    background: #fff5f5;
+  }
+
+  .ai-composer-outer {
+    padding: 4px 12px 12px;
+    flex-shrink: 0;
+  }
+  .ai-composer-card {
+    background: #ffffff;
+    border-radius: 22px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.09), 0 1px 0 rgba(255, 255, 255, 1) inset, 0 12px 26px -18px rgba(0, 0, 0, 0.35);
+    transition: box-shadow 0.2s ease;
+  }
+  .ai-composer-card.is-listening {
+    box-shadow: 0 0 0 1.5px rgba(255, 59, 48, 0.55), 0 0 0 5px rgba(255, 59, 48, 0.10), 0 12px 26px -18px rgba(0, 0, 0, 0.35);
+  }
+  .ai-composer-input-wrap {
+    padding: 12px 15px 0;
+  }
+  .ai-composer-textarea {
+    display: block;
+    width: 100%;
+    max-height: 110px;
+    resize: none;
+    border: none;
+    background: transparent;
+    font-size: 14.2px;
+    line-height: 21px;
+    color: #1d1d1f;
+    outline: none;
+    padding: 0;
+  }
+  .ai-composer-textarea::placeholder {
+    color: #86868b;
+  }
+  .ai-composer-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 9px 15px;
+  }
+  .ai-composer-hint {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #86868b;
+  }
+  .ai-composer-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ai-tool-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #1d1d1f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .ai-tool-circle:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+  .ai-tool-circle.ai-mic-listening {
+    background: #ff3b30;
+    color: #ffffff;
     animation: aiMicPulse 1.3s infinite;
+  }
+  .ai-send-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: var(--rr-color-theme-primary, #E84B8A);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.15s ease;
+  }
+  .ai-send-circle:disabled {
+    background: #d2d2d7;
+    cursor: default;
+  }
+  .ai-send-circle:not(:disabled):active {
+    transform: scale(0.92);
+  }
+
+  @keyframes aiMicPulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(255, 59, 48, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
   }
 </style>
 
@@ -539,10 +850,15 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     const drawer = document.getElementById('ai-drawer');
     const closeBtn = document.getElementById('ai-close');
     const form = document.getElementById('ai-form');
+    const composerCard = form;
     const input = document.getElementById('ai-input');
+    const sendBtn = document.getElementById('ai-send');
     const micBtn = document.getElementById('ai-mic');
     const voiceStatus = document.getElementById('ai-voice-status');
     const messagesBox = document.getElementById('ai-messages');
+    const helloView = document.getElementById('ai-hello');
+    const threadBox = document.getElementById('ai-thread');
+    const heroOrbCanvas = document.getElementById('ai-hero-orb');
     const mascotSvg = fab?.querySelector('.ai-mascot-svg');
     const eyeLeftPupil = document.getElementById('mw-eye-l-pupil');
     const eyeRightPupil = document.getElementById('mw-eye-r-pupil');
@@ -551,6 +867,118 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     const history = [];
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let isThinking = false;
+
+    // Orbe glassmorphic 3D (mismo render que el diseño de referencia)
+    function startOrbCanvas(canvas, size) {
+      if (!canvas) return () => {};
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return () => {};
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const px = Math.round(size * dpr);
+      canvas.width = px;
+      canvas.height = px;
+      const img = ctx.createImageData(px, px);
+      const data = img.data;
+      const inv = 2 / px;
+      const t0 = performance.now();
+      let raf = 0;
+
+      const draw = (now) => {
+        const t = prefersReducedMotion ? 1.2 : (now - t0) * 0.00055;
+        const c1 = Math.cos(t), s1 = Math.sin(t);
+        const c2 = Math.cos(t * 1.3), s2 = Math.sin(t * 1.3);
+        const c3 = Math.cos(t * 0.9), s3 = Math.sin(t * 0.9);
+        const x1 = 0.56 * c1, y1 = 0.42 * s1;
+        const x2 = -0.52 * s2, y2 = 0.48 * c2;
+        const x3 = 0.46 * s3, y3 = -0.54 * c3;
+
+        for (let py = 0; py < px; py++) {
+          const y = (py + 0.5) * inv - 1;
+          for (let pxIdx = 0; pxIdx < px; pxIdx++) {
+            const x = (pxIdx + 0.5) * inv - 1;
+            const r2 = x * x + y * y;
+            const o = (py * px + pxIdx) * 4;
+            if (r2 >= 1) {
+              data[o + 3] = 0;
+              continue;
+            }
+            const r = Math.sqrt(r2);
+            const z = Math.sqrt(1 - r2);
+            const edge = Math.max(0, Math.min(1, (1 - r) * px * 0.45));
+            const dx1 = x - x1, dy1 = y - y1;
+            const b1 = Math.exp(-(dx1 * dx1 + dy1 * dy1) * 2.2);
+            const dx2 = x - x2, dy2 = y - y2;
+            const b2 = Math.exp(-(dx2 * dx2 + dy2 * dy2) * 2.4);
+            const dx3 = x - x3, dy3 = y - y3;
+            const b3 = Math.exp(-(dx3 * dx3 + dy3 * dy3) * 2.5);
+            let R = 0.08 + b1 * 0.34 + b2 * 0.92 + b3 * 0.25;
+            let G = 0.06 + b1 * 0.62 + b2 * 0.28 + b3 * 0.34;
+            let B = 0.18 + b1 * 0.98 + b2 * 0.68 + b3 * 0.96;
+            const core = Math.exp(-r2 * 1.45) * 0.42;
+            R += core * 0.9;
+            G += core * 0.72;
+            B += core * 1.0;
+            const band = Math.max(0, Math.min(1, (r - 0.8) / 0.12)) * Math.max(0, Math.min(1, (0.985 - r) / 0.04));
+            R *= 1 - band * 0.35;
+            G *= 1 - band * 0.35;
+            B *= 1 - band * 0.3;
+            const fr = Math.pow(1 - z, 3.2);
+            const ang = Math.atan2(y, x);
+            R += fr * (0.5 + 0.25 * Math.sin(ang * 2 + 0.5));
+            G += fr * (0.58 + 0.25 * Math.sin(ang * 2 + 2.6));
+            B += fr * (0.9 + 0.2 * Math.sin(ang * 2 + 4.7));
+            const sx = x + 0.36, sy = y + 0.45;
+            const spec = Math.exp(-(sx * sx * 30 + sy * sy * 48));
+            const sheen = Math.exp(-(sx * sx * 4 + sy * sy * 6)) * 0.07;
+            const gx = x - 0.42, gy = y - 0.5;
+            const glint = Math.exp(-(gx * gx * 60 + gy * gy * 60)) * 0.35;
+            R += spec * 1.25 + sheen + glint;
+            G += spec * 1.25 + sheen + glint;
+            B += spec * 1.25 + sheen * 1.1 + glint;
+            data[o] = 255 * (1 - Math.exp(-R * 1.35));
+            data[o + 1] = 255 * (1 - Math.exp(-G * 1.35));
+            data[o + 2] = 255 * (1 - Math.exp(-B * 1.35));
+            data[o + 3] = 255 * Math.min(1, edge);
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        if (!prefersReducedMotion && !drawer.classList.contains('d-none')) {
+          raf = requestAnimationFrame(draw);
+        }
+      };
+      raf = requestAnimationFrame(draw);
+      return () => cancelAnimationFrame(raf);
+    }
+
+    let stopHeroOrb = null;
+    function syncHeroOrb() {
+      if (stopHeroOrb) {
+        stopHeroOrb();
+        stopHeroOrb = null;
+      }
+      if (!drawer.classList.contains('d-none') && heroOrbCanvas && !helloView?.classList.contains('d-none')) {
+        stopHeroOrb = startOrbCanvas(heroOrbCanvas, 40);
+      }
+    }
+
+    function syncComposerState() {
+      if (!input) return;
+      input.style.height = 'auto';
+      input.style.height = Math.min(110, Math.max(22, input.scrollHeight)) + 'px';
+      if (sendBtn) {
+        sendBtn.disabled = !input.value.trim();
+      }
+    }
+
+    input?.addEventListener('input', syncComposerState);
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (input.value.trim()) {
+          form?.requestSubmit();
+        }
+      }
+    });
 
     // Seguimiento de ojitos 3D + parpadeo natural + mirada autónoma en móvil/reposo
     (function initMascotEyes() {
@@ -661,33 +1089,34 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       if (!voiceStatus) return;
       if (!text) {
         voiceStatus.classList.add('d-none');
+        voiceStatus.classList.remove('is-error');
         voiceStatus.textContent = '';
         return;
       }
       voiceStatus.textContent = text;
-      voiceStatus.className = `px-3 py-1 border-top ${isError ? 'bg-danger-subtle text-danger' : 'bg-light text-muted'}`;
-      voiceStatus.style.fontSize = '11px';
+      voiceStatus.className = `ai-voice-bar${isError ? ' is-error' : ''}`;
     }
 
     function setMicUi(listening) {
       isListening = listening;
       if (!micBtn) return;
       if (listening) {
-        micBtn.classList.remove('btn-outline-secondary');
-        micBtn.classList.add('btn-danger', 'ai-mic-listening');
-        micBtn.innerHTML = '<i class="fa-solid fa-stop"></i>';
+        micBtn.classList.add('ai-mic-listening');
+        composerCard?.classList.add('is-listening');
+        micBtn.innerHTML = '<span style="width:10px;height:10px;border-radius:3px;background:#fff;display:block;"></span>';
         micBtn.setAttribute('title', 'Detener grabación');
         micBtn.setAttribute('aria-label', 'Detener grabación');
         if (input) input.placeholder = 'Escuchando... hablá tu consulta';
         setVoiceStatus('Escuchando en español... hablá tu consulta.');
       } else {
-        micBtn.classList.remove('btn-danger', 'ai-mic-listening');
-        micBtn.classList.add('btn-outline-secondary');
-        micBtn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+        micBtn.classList.remove('ai-mic-listening');
+        composerCard?.classList.remove('is-listening');
+        micBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 10a7 7 0 0014 0M12 17v4M8 21h8" /></svg>';
         micBtn.setAttribute('title', 'Consultar por voz');
         micBtn.setAttribute('aria-label', 'Consultar por voz');
         if (input) input.placeholder = defaultPlaceholder;
       }
+      syncComposerState();
     }
 
     if (SpeechRecognitionAPI && micBtn) {
@@ -765,8 +1194,10 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       drawer.classList.remove('d-none');
       drawer.classList.add('d-flex');
       fab?.classList.add('is-open');
+      syncHeroOrb();
       if (prefill) {
         input.value = prefill;
+        syncComposerState();
         input.focus();
       }
     };
@@ -776,7 +1207,11 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       drawer.classList.toggle('d-none', !isHidden);
       drawer.classList.toggle('d-flex', isHidden);
       fab.classList.toggle('is-open', isHidden);
-      if (isHidden) input.focus();
+      syncHeroOrb();
+      if (isHidden) {
+        syncComposerState();
+        input.focus();
+      }
     });
 
     closeBtn?.addEventListener('click', () => {
@@ -790,6 +1225,7 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       drawer.classList.add('d-none');
       drawer.classList.remove('d-flex');
       fab?.classList.remove('is-open');
+      syncHeroOrb();
     });
 
     document.querySelectorAll('.ai-chip').forEach((btn) => {
@@ -804,6 +1240,7 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       const text = input.value.trim();
       if (!text) return;
       input.value = '';
+      syncComposerState();
       sendMessage(text);
     });
 
@@ -825,22 +1262,40 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
         .replace(/\n/g, '<br>');
     }
 
+    function ensureThreadVisible() {
+      if (helloView && !helloView.classList.contains('d-none')) {
+        helloView.classList.add('d-none');
+        syncHeroOrb();
+      }
+      threadBox?.classList.remove('d-none');
+    }
+
     function appendUserBubble(text) {
+      ensureThreadVisible();
       const div = document.createElement('div');
-      div.className = 'd-flex justify-content-end';
-      div.innerHTML = `<div class="text-white rounded-3 px-3 py-2 shadow-sm" style="background: #141414; max-width: 85%;">${escapeHtml(text)}</div>`;
-      messagesBox.appendChild(div);
+      div.className = 'ai-user-row';
+      div.innerHTML = `<div class="ai-user-bubble">${escapeHtml(text)}</div>`;
+      threadBox.appendChild(div);
       messagesBox.scrollTop = messagesBox.scrollHeight;
     }
 
     function appendTyping() {
+      ensureThreadVisible();
       const div = document.createElement('div');
       div.id = 'ai-typing';
-      div.className = 'bg-white border rounded-3 px-3 py-2 text-muted';
-      div.style.maxWidth = '75%';
-      div.style.fontSize = '12px';
-      div.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin me-1"></i> Consultando catálogo...';
-      messagesBox.appendChild(div);
+      div.className = 'ai-reply-row';
+      div.innerHTML = `
+        <div class="ai-orb-wrap ai-orb-wrap-sm" aria-hidden="true">
+          <span class="ai-orb-glow"></span>
+          <canvas class="ai-orb-canvas" width="44" height="44"></canvas>
+        </div>
+        <div class="ai-reply-body">
+          <span class="ai-thinking-shimmer">Consultando catálogo de Miss Wapas...</span>
+        </div>
+      `;
+      threadBox.appendChild(div);
+      const miniCanvas = div.querySelector('canvas');
+      if (miniCanvas) startOrbCanvas(miniCanvas, 22);
       messagesBox.scrollTop = messagesBox.scrollHeight;
     }
 
@@ -848,15 +1303,38 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       const typing = document.getElementById('ai-typing');
       if (typing) typing.remove();
 
+      ensureThreadVisible();
+      const row = document.createElement('div');
+      row.className = 'ai-reply-row';
+
+      const orbWrap = document.createElement('div');
+      orbWrap.className = 'ai-orb-wrap ai-orb-wrap-sm';
+      orbWrap.setAttribute('aria-hidden', 'true');
+      orbWrap.innerHTML = `<span class="ai-orb-glow"></span><canvas class="ai-orb-canvas" width="44" height="44"></canvas>`;
+      row.appendChild(orbWrap);
+
       const wrapper = document.createElement('div');
-      wrapper.className = 'd-flex flex-column gap-2';
+      wrapper.className = 'ai-reply-body d-flex flex-column gap-2';
 
       const bubble = document.createElement('div');
-      bubble.className = 'bg-white border rounded-3 p-3 shadow-sm';
-      bubble.style.color = '#141414';
-      bubble.style.lineHeight = '1.5';
+      bubble.className = 'ai-reply-text';
       bubble.innerHTML = renderMarkdownLite(data.reply);
       wrapper.appendChild(bubble);
+
+      const copyActions = document.createElement('div');
+      copyActions.className = 'ai-reply-actions';
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'ai-copy-btn';
+      copyBtn.textContent = 'Copiar';
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(data.reply || '').then(() => {
+          copyBtn.textContent = 'Copiado';
+          setTimeout(() => { copyBtn.textContent = 'Copiar'; }, 1400);
+        }).catch(() => {});
+      });
+      copyActions.appendChild(copyBtn);
+      wrapper.appendChild(copyActions);
 
       if (Array.isArray(data.recommendedIds) && data.recommendedIds.length > 0) {
         const cardsWrap = document.createElement('div');
@@ -865,16 +1343,16 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
           const p = catalogProducts.find((x) => x.id === id);
           if (!p) return;
           const card = document.createElement('div');
-          card.className = 'd-flex align-items-center gap-2 bg-white border rounded-2 p-2 shadow-sm';
+          card.className = 'd-flex align-items-center gap-2 bg-white border rounded-3 p-2 shadow-sm';
           card.innerHTML = `
             <img src="${p.imagen}" alt="${escapeHtml(p.nombre)}" class="rounded" style="width: 44px; height: 44px; object-fit: cover; flex-shrink: 0;" />
             <div class="flex-grow-1" style="min-width: 0;">
-              <div class="fw-bold text-truncate" style="font-size: 12px; color: #141414;">${escapeHtml(p.nombre)}</div>
-              <div style="font-size: 11px; color: #74787C;">${p.stock ? formatARS(p.precio) + ' lista' : '<span class="text-danger fw-bold">Sin stock</span>'}</div>
+              <div class="fw-bold text-truncate" style="font-size: 12px; color: #1d1d1f;">${escapeHtml(p.nombre)}</div>
+              <div style="font-size: 11px; color: #6e6e73;">${p.stock ? formatARS(p.precio) + ' lista' : '<span class="text-danger fw-bold">Sin stock</span>'}</div>
             </div>
             ${
               p.stock
-                ? `<button type="button" data-buy-now="${p.id}" class="btn btn-sm text-white fw-bold" style="background: var(--rr-color-theme-primary); font-size: 11px;">Ir a pagar</button>`
+                ? `<button type="button" data-buy-now="${p.id}" class="btn btn-sm text-white fw-bold rounded-pill px-3" style="background: var(--rr-color-theme-primary); font-size: 11px;">Ir a pagar</button>`
                 : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 10px;">Agotado</span>`
             }
           `;
@@ -885,7 +1363,7 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
 
       if (data.action?.type === 'checkout' && Array.isArray(data.action.items)) {
         const notice = document.createElement('div');
-        notice.className = 'alert alert-success py-2 px-3 mb-0 d-flex justify-content-between align-items-center';
+        notice.className = 'alert alert-success py-2 px-3 mb-0 d-flex justify-content-between align-items-center rounded-3';
         notice.style.fontSize = '12px';
         notice.innerHTML = `<span><strong>✓</strong> Llevándote directo al pago...</span><a href="/pago" class="fw-bold text-decoration-underline">Ir ahora</a>`;
         wrapper.appendChild(notice);
@@ -902,8 +1380,12 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
         }, 1200);
       }
 
-      messagesBox.appendChild(wrapper);
-      wrapper.querySelectorAll('[data-buy-now]').forEach((btn) => {
+      row.appendChild(wrapper);
+      threadBox.appendChild(row);
+      const replyCanvas = orbWrap.querySelector('canvas');
+      if (replyCanvas) startOrbCanvas(replyCanvas, 22);
+
+      row.querySelectorAll('[data-buy-now]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const pid = btn.getAttribute('data-buy-now');
           if (window.goToCheckoutWithProduct) {
