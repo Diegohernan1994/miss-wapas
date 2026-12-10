@@ -254,10 +254,77 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
   <div id="ai-messages" class="ai-scroll-area" aria-live="polite">
     <!-- Estado inicial centrado -->
     <div id="ai-hello" class="ai-hello-view">
-      <div class="ai-orb-wrap" aria-hidden="true">
-        <span class="ai-orb-glow"></span>
-        <span class="ai-orb-shadow"></span>
-        <canvas id="ai-hero-orb" class="ai-orb-canvas" width="80" height="80"></canvas>
+      <div class="ai-chat-mascot-wrap" aria-hidden="true">
+        <svg class="ai-chat-mascot-svg" viewBox="0 0 120 120" width="60" height="60" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="mw-chat-floor-shadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#3A1228" stop-opacity="0.26" />
+              <stop offset="60%" stop-color="#3A1228" stop-opacity="0.10" />
+              <stop offset="100%" stop-color="#3A1228" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="mw-chat-body-grad" cx="34%" cy="28%" r="76%" fx="30%" fy="24%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="38%" stop-color="#FFF7FB" />
+              <stop offset="72%" stop-color="#F6D5E6" />
+              <stop offset="100%" stop-color="#DCA2C0" />
+            </radialGradient>
+            <radialGradient id="mw-chat-hand-grad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="65%" stop-color="#F8DCEB" />
+              <stop offset="100%" stop-color="#DFA5C3" />
+            </radialGradient>
+            <radialGradient id="mw-chat-hat-grad" cx="32%" cy="28%" r="76%">
+              <stop offset="0%" stop-color="#FF97C6" />
+              <stop offset="48%" stop-color="#E84B8A" />
+              <stop offset="100%" stop-color="#9E1A52" />
+            </radialGradient>
+            <radialGradient id="mw-chat-pom-grad" cx="35%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="65%" stop-color="#F8EAF1" />
+              <stop offset="100%" stop-color="#D9B2C6" />
+            </radialGradient>
+            <radialGradient id="mw-chat-iris-grad" cx="35%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#4B2852" />
+              <stop offset="55%" stop-color="#27122D" />
+              <stop offset="100%" stop-color="#120716" />
+            </radialGradient>
+            <radialGradient id="mw-chat-blush-grad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FF6BA6" stop-opacity="0.58" />
+              <stop offset="100%" stop-color="#FF6BA6" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse class="mw-shadow" cx="60" cy="111" rx="28" ry="6" fill="url(#mw-chat-floor-shadow)" />
+          <g class="mw-float-body">
+            <ellipse cx="19.5" cy="72" rx="7.2" ry="5.6" transform="rotate(-22 19.5 72)" fill="url(#mw-chat-hand-grad)" />
+            <ellipse cx="100.5" cy="70" rx="7.2" ry="5.6" transform="rotate(24 100.5 70)" fill="url(#mw-chat-hand-grad)" />
+            <path
+              d="M 27 33 C 38 27.5 82 27.5 93 33 C 101.5 37.5 103.5 50 101.5 64 C 103.5 78 101.5 90.5 93 95 C 82 100.5 38 100.5 27 95 C 18.5 90.5 16.5 78 18.5 64 C 16.5 50 18.5 37.5 27 33 Z"
+              fill="url(#mw-chat-body-grad)"
+            />
+            <path
+              d="M 30 36.5 C 40 31.8 80 31.8 90 36.5 C 97 40.3 98.6 51.5 97 64 C 98.6 76.5 97 87.7 90 91.5 C 80 96.2 40 96.2 30 91.5 C 23 87.7 21.4 76.5 23 64 C 21.4 51.5 23 40.3 30 36.5 Z"
+              fill="none" stroke="#E84B8A" stroke-opacity="0.22" stroke-width="1.3" stroke-dasharray="3.5 3.5"
+            />
+            <g transform="translate(62, 10) rotate(14)">
+              <path d="M 0 22 C 6 4 24 -2 36 9 C 28 11 27 18 29 24 C 19 25 9 25 0 22 Z" fill="url(#mw-chat-hat-grad)" />
+              <rect x="-2" y="19" width="33" height="8" rx="4" fill="url(#mw-chat-pom-grad)" />
+              <circle cx="36" cy="11" r="6.2" fill="url(#mw-chat-pom-grad)" />
+            </g>
+            <ellipse cx="34.5" cy="74" rx="7.8" ry="4.6" fill="url(#mw-chat-blush-grad)" />
+            <ellipse cx="85.5" cy="74" rx="7.8" ry="4.6" fill="url(#mw-chat-blush-grad)" />
+            <circle cx="45" cy="63" r="10.2" fill="#FFFFFF" />
+            <circle cx="45" cy="63.2" r="7.2" fill="url(#mw-chat-iris-grad)" />
+            <circle cx="42.1" cy="60.1" r="2.6" fill="#FFFFFF" />
+            <circle cx="47.8" cy="66.2" r="1.05" fill="#FFFFFF" fill-opacity="0.92" />
+            <circle cx="45" cy="63" r="10.2" fill="none" stroke="#C98EAD" stroke-opacity="0.45" stroke-width="0.9" />
+            <circle cx="75" cy="63" r="10.2" fill="#FFFFFF" />
+            <circle cx="75" cy="63.2" r="7.2" fill="url(#mw-chat-iris-grad)" />
+            <circle cx="72.1" cy="60.1" r="2.6" fill="#FFFFFF" />
+            <circle cx="77.8" cy="66.2" r="1.05" fill="#FFFFFF" fill-opacity="0.92" />
+            <circle cx="75" cy="63" r="10.2" fill="none" stroke="#C98EAD" stroke-opacity="0.45" stroke-width="0.9" />
+            <path d="M 54.5 74.2 Q 60 79.5 65.5 74.2" fill="none" stroke="#6A3350" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+        </svg>
       </div>
       <p class="ai-hello-heading">¿En qué te ayudo hoy?</p>
       <p class="ai-hello-sub">
@@ -588,41 +655,26 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     text-align: center;
     padding: 10px 4px 12px;
   }
-  .ai-orb-wrap {
-    position: relative;
-    width: 40px;
-    height: 40px;
+  .ai-chat-mascot-wrap {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
   }
-  .ai-orb-wrap-sm {
-    width: 22px;
-    height: 22px;
+  .ai-chat-mascot-svg {
+    overflow: visible;
+    filter: drop-shadow(0 6px 12px rgba(232, 75, 138, 0.16));
   }
-  .ai-orb-glow {
-    position: absolute;
-    inset: -45%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(140, 92, 255, 0.28), rgba(232, 75, 138, 0.14) 45%, rgba(140, 92, 255, 0) 70%);
-    filter: blur(5px);
-    pointer-events: none;
-  }
-  .ai-orb-shadow {
-    position: absolute;
-    left: 50%;
-    width: 80%;
-    height: 16%;
-    bottom: -10%;
-    margin-left: -40%;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(40, 20, 90, 0.35), rgba(40, 20, 90, 0) 70%);
-    filter: blur(1.5px);
-    pointer-events: none;
-  }
-  .ai-orb-canvas {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
+  .ai-mini-mascot-wrap {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
   }
 
   .ai-hello-heading {
@@ -858,7 +910,6 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     const messagesBox = document.getElementById('ai-messages');
     const helloView = document.getElementById('ai-hello');
     const threadBox = document.getElementById('ai-thread');
-    const heroOrbCanvas = document.getElementById('ai-hero-orb');
     const mascotSvg = fab?.querySelector('.ai-mascot-svg');
     const eyeLeftPupil = document.getElementById('mw-eye-l-pupil');
     const eyeRightPupil = document.getElementById('mw-eye-r-pupil');
@@ -868,97 +919,37 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let isThinking = false;
 
-    // Orbe glassmorphic 3D (mismo render que el diseño de referencia)
-    function startOrbCanvas(canvas, size) {
-      if (!canvas) return () => {};
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return () => {};
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const px = Math.round(size * dpr);
-      canvas.width = px;
-      canvas.height = px;
-      const img = ctx.createImageData(px, px);
-      const data = img.data;
-      const inv = 2 / px;
-      const t0 = performance.now();
-      let raf = 0;
-
-      const draw = (now) => {
-        const t = prefersReducedMotion ? 1.2 : (now - t0) * 0.00055;
-        const c1 = Math.cos(t), s1 = Math.sin(t);
-        const c2 = Math.cos(t * 1.3), s2 = Math.sin(t * 1.3);
-        const c3 = Math.cos(t * 0.9), s3 = Math.sin(t * 0.9);
-        const x1 = 0.56 * c1, y1 = 0.42 * s1;
-        const x2 = -0.52 * s2, y2 = 0.48 * c2;
-        const x3 = 0.46 * s3, y3 = -0.54 * c3;
-
-        for (let py = 0; py < px; py++) {
-          const y = (py + 0.5) * inv - 1;
-          for (let pxIdx = 0; pxIdx < px; pxIdx++) {
-            const x = (pxIdx + 0.5) * inv - 1;
-            const r2 = x * x + y * y;
-            const o = (py * px + pxIdx) * 4;
-            if (r2 >= 1) {
-              data[o + 3] = 0;
-              continue;
-            }
-            const r = Math.sqrt(r2);
-            const z = Math.sqrt(1 - r2);
-            const edge = Math.max(0, Math.min(1, (1 - r) * px * 0.45));
-            const dx1 = x - x1, dy1 = y - y1;
-            const b1 = Math.exp(-(dx1 * dx1 + dy1 * dy1) * 2.2);
-            const dx2 = x - x2, dy2 = y - y2;
-            const b2 = Math.exp(-(dx2 * dx2 + dy2 * dy2) * 2.4);
-            const dx3 = x - x3, dy3 = y - y3;
-            const b3 = Math.exp(-(dx3 * dx3 + dy3 * dy3) * 2.5);
-            let R = 0.08 + b1 * 0.34 + b2 * 0.92 + b3 * 0.25;
-            let G = 0.06 + b1 * 0.62 + b2 * 0.28 + b3 * 0.34;
-            let B = 0.18 + b1 * 0.98 + b2 * 0.68 + b3 * 0.96;
-            const core = Math.exp(-r2 * 1.45) * 0.42;
-            R += core * 0.9;
-            G += core * 0.72;
-            B += core * 1.0;
-            const band = Math.max(0, Math.min(1, (r - 0.8) / 0.12)) * Math.max(0, Math.min(1, (0.985 - r) / 0.04));
-            R *= 1 - band * 0.35;
-            G *= 1 - band * 0.35;
-            B *= 1 - band * 0.3;
-            const fr = Math.pow(1 - z, 3.2);
-            const ang = Math.atan2(y, x);
-            R += fr * (0.5 + 0.25 * Math.sin(ang * 2 + 0.5));
-            G += fr * (0.58 + 0.25 * Math.sin(ang * 2 + 2.6));
-            B += fr * (0.9 + 0.2 * Math.sin(ang * 2 + 4.7));
-            const sx = x + 0.36, sy = y + 0.45;
-            const spec = Math.exp(-(sx * sx * 30 + sy * sy * 48));
-            const sheen = Math.exp(-(sx * sx * 4 + sy * sy * 6)) * 0.07;
-            const gx = x - 0.42, gy = y - 0.5;
-            const glint = Math.exp(-(gx * gx * 60 + gy * gy * 60)) * 0.35;
-            R += spec * 1.25 + sheen + glint;
-            G += spec * 1.25 + sheen + glint;
-            B += spec * 1.25 + sheen * 1.1 + glint;
-            data[o] = 255 * (1 - Math.exp(-R * 1.35));
-            data[o + 1] = 255 * (1 - Math.exp(-G * 1.35));
-            data[o + 2] = 255 * (1 - Math.exp(-B * 1.35));
-            data[o + 3] = 255 * Math.min(1, edge);
-          }
-        }
-        ctx.putImageData(img, 0, 0);
-        if (!prefersReducedMotion && !drawer.classList.contains('d-none')) {
-          raf = requestAnimationFrame(draw);
-        }
-      };
-      raf = requestAnimationFrame(draw);
-      return () => cancelAnimationFrame(raf);
-    }
-
-    let stopHeroOrb = null;
-    function syncHeroOrb() {
-      if (stopHeroOrb) {
-        stopHeroOrb();
-        stopHeroOrb = null;
-      }
-      if (!drawer.classList.contains('d-none') && heroOrbCanvas && !helloView?.classList.contains('d-none')) {
-        stopHeroOrb = startOrbCanvas(heroOrbCanvas, 40);
-      }
+    function createMiniMascotHtml() {
+      const uid = 'm' + Math.random().toString(36).slice(2, 7);
+      return `
+        <svg viewBox="0 0 120 120" width="26" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="${uid}-b" cx="34%" cy="28%" r="76%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="55%" stop-color="#FFF5FA" />
+              <stop offset="100%" stop-color="#E5AFCA" />
+            </radialGradient>
+            <radialGradient id="${uid}-h" cx="32%" cy="28%" r="76%">
+              <stop offset="0%" stop-color="#FF97C6" />
+              <stop offset="55%" stop-color="#E84B8A" />
+              <stop offset="100%" stop-color="#9E1A52" />
+            </radialGradient>
+          </defs>
+          <path d="M 27 34 C 38 28.5 82 28.5 93 34 C 101 38.5 103 50 101 64 C 103 78 101 89.5 93 94 C 82 99.5 38 99.5 27 94 C 19 89.5 17 78 19 64 C 17 50 19 38.5 27 34 Z" fill="url(#${uid}-b)" />
+          <g transform="translate(62, 11) rotate(14)">
+            <path d="M 0 22 C 6 4 24 -2 36 9 C 28 11 27 18 29 24 C 19 25 9 25 0 22 Z" fill="url(#${uid}-h)" />
+            <rect x="-2" y="19" width="33" height="8" rx="4" fill="#FFFFFF" />
+            <circle cx="36" cy="11" r="6" fill="#FFFFFF" />
+          </g>
+          <circle cx="45" cy="63" r="9.5" fill="#FFFFFF" />
+          <circle cx="45" cy="63.2" r="6.8" fill="#27122D" />
+          <circle cx="42.4" cy="60.4" r="2.2" fill="#FFFFFF" />
+          <circle cx="75" cy="63" r="9.5" fill="#FFFFFF" />
+          <circle cx="75" cy="63.2" r="6.8" fill="#27122D" />
+          <circle cx="72.4" cy="60.4" r="2.2" fill="#FFFFFF" />
+          <path d="M 54.5 74.5 Q 60 79.5 65.5 74.5" fill="none" stroke="#6A3350" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+      `;
     }
 
     function syncComposerState() {
@@ -1194,7 +1185,6 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       drawer.classList.remove('d-none');
       drawer.classList.add('d-flex');
       fab?.classList.add('is-open');
-      syncHeroOrb();
       if (prefill) {
         input.value = prefill;
         syncComposerState();
@@ -1207,7 +1197,6 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       drawer.classList.toggle('d-none', !isHidden);
       drawer.classList.toggle('d-flex', isHidden);
       fab.classList.toggle('is-open', isHidden);
-      syncHeroOrb();
       if (isHidden) {
         syncComposerState();
         input.focus();
@@ -1225,7 +1214,6 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       drawer.classList.add('d-none');
       drawer.classList.remove('d-flex');
       fab?.classList.remove('is-open');
-      syncHeroOrb();
     });
 
     document.querySelectorAll('.ai-chip').forEach((btn) => {
@@ -1265,7 +1253,6 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
     function ensureThreadVisible() {
       if (helloView && !helloView.classList.contains('d-none')) {
         helloView.classList.add('d-none');
-        syncHeroOrb();
       }
       threadBox?.classList.remove('d-none');
     }
@@ -1285,17 +1272,12 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       div.id = 'ai-typing';
       div.className = 'ai-reply-row';
       div.innerHTML = `
-        <div class="ai-orb-wrap ai-orb-wrap-sm" aria-hidden="true">
-          <span class="ai-orb-glow"></span>
-          <canvas class="ai-orb-canvas" width="44" height="44"></canvas>
-        </div>
+        <div class="ai-mini-mascot-wrap" aria-hidden="true">${createMiniMascotHtml()}</div>
         <div class="ai-reply-body">
           <span class="ai-thinking-shimmer">Consultando catálogo de Miss Wapas...</span>
         </div>
       `;
       threadBox.appendChild(div);
-      const miniCanvas = div.querySelector('canvas');
-      if (miniCanvas) startOrbCanvas(miniCanvas, 22);
       messagesBox.scrollTop = messagesBox.scrollHeight;
     }
 
@@ -1307,11 +1289,11 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
       const row = document.createElement('div');
       row.className = 'ai-reply-row';
 
-      const orbWrap = document.createElement('div');
-      orbWrap.className = 'ai-orb-wrap ai-orb-wrap-sm';
-      orbWrap.setAttribute('aria-hidden', 'true');
-      orbWrap.innerHTML = `<span class="ai-orb-glow"></span><canvas class="ai-orb-canvas" width="44" height="44"></canvas>`;
-      row.appendChild(orbWrap);
+      const mascotWrap = document.createElement('div');
+      mascotWrap.className = 'ai-mini-mascot-wrap';
+      mascotWrap.setAttribute('aria-hidden', 'true');
+      mascotWrap.innerHTML = createMiniMascotHtml();
+      row.appendChild(mascotWrap);
 
       const wrapper = document.createElement('div');
       wrapper.className = 'ai-reply-body d-flex flex-column gap-2';
@@ -1382,8 +1364,6 @@ const AGENT_CONFIG = propAgent || data.agentConfig;
 
       row.appendChild(wrapper);
       threadBox.appendChild(row);
-      const replyCanvas = orbWrap.querySelector('canvas');
-      if (replyCanvas) startOrbCanvas(replyCanvas, 22);
 
       row.querySelectorAll('[data-buy-now]').forEach((btn) => {
         btn.addEventListener('click', () => {
