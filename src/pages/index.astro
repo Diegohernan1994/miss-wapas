@@ -78,7 +78,6 @@ const guides = [
       <div class="category-top heading-space space-border">
         <div class="section-heading mb-0">
           <h2 class="section-title">Nuestras Categorías</h2>
-          <p>8 categorías con 16 productos reales · Envíos a todo el país</p>
         </div>
         <div class="swiper-arrow">
           <div class="swiper-nav swiper-prev" id="cat-prev" tabindex="0" role="button" aria-label="Anterior">
@@ -161,7 +160,6 @@ const guides = [
       <div class="category-top heading-space space-border">
         <div class="section-heading mb-0">
           <h2 class="section-title">ELEGÍ TU DESCANSO IDEAL</h2>
-          <p id="catalog-counter">Mostrando 16 productos reales · Precios en ARS</p>
         </div>
       </div>
 
@@ -691,11 +689,6 @@ const guides = [
           card.classList.add('d-none');
         }
       });
-
-      const counter = document.getElementById('catalog-counter');
-      if (counter) {
-        counter.textContent = `Mostrando ${visible} producto${visible === 1 ? '' : 's'} reales · Precios en ARS`;
-      }
 
       document.querySelectorAll('.filter-tab').forEach((tab) => {
         const tabCat = tab.getAttribute('data-filter-cat');
