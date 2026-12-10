@@ -18,7 +18,7 @@
   </span>
 </button>
 
-<!-- Popup / Modal Compra Segura -->
+<!-- Popup / Modal Compra Segura (diseño editorial limpio) -->
 <div
   id="compra-segura-modal"
   class="cs-overlay"
@@ -28,101 +28,48 @@
   hidden
 >
   <div class="cs-dialog" role="document">
-    <div class="cs-header">
-      <div class="cs-header-left">
-        <div class="cs-header-badge" aria-hidden="true">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <div>
-          <h2 id="cs-modal-title" class="cs-title">Compra 100% Segura y Protegida</h2>
-          <p class="cs-subtitle">Tu pago y tu pedido están respaldados de principio a fin.</p>
-        </div>
-      </div>
+    <div class="cs-hero">
+      <img
+        src="/images/productos/sabanas-percal-200-2plazas.jpg"
+        alt="Blanquería Miss Wapas"
+        class="cs-hero-img"
+      />
       <button id="cs-close-x" type="button" class="cs-close-btn" aria-label="Cerrar ventana">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
     <div class="cs-body">
-      <!-- Bloque 1: Mercado Pago Compra Protegida -->
-      <div class="cs-card cs-card-mp">
-        <div class="cs-card-head">
-          <span class="cs-pill cs-pill-blue"><i class="fa-solid fa-lock me-1"></i> Mercado Pago Oficial</span>
-          <span class="cs-pill cs-pill-green">Hasta 28 días de respaldo</span>
-        </div>
-        <h3 class="cs-card-title">Pagás en el sitio oficial con Compra Protegida</h3>
-        <p class="cs-card-text">
-          Podés abonar con <strong>tarjeta de crédito (hasta 3 cuotas sin interés)</strong>, débito o dinero en cuenta
-          directamente en la plataforma oficial de Mercado Pago. Si pagás con la sesión iniciada en tu cuenta de
-          Mercado Pago, contás con <strong>Compra Protegida oficial</strong>: si el pedido no llega o tiene algún
-          inconveniente, podés reclamar hasta <strong>28 días</strong> desde tu app de Mercado Pago y te devuelven el dinero.
-        </p>
-        <p class="cs-card-note">
-          <i class="fa-solid fa-building-columns me-1"></i>
-          También podés elegir <strong>Transferencia Bancaria con 15% OFF</strong> directo en el total de tus productos.
-        </p>
-      </div>
+      <h2 id="cs-modal-title" class="cs-title">COMPRA SEGURA Y PROTEGIDA</h2>
 
-      <!-- Bloque 2: Seguimiento paso a paso por WhatsApp -->
-      <div class="cs-card">
-        <div class="cs-card-head">
-          <span class="cs-pill cs-pill-wa"><i class="fa-brands fa-whatsapp me-1"></i> Seguimiento por WhatsApp</span>
-          <span class="cs-pill cs-pill-neutral">Entrega en hasta 7 días hábiles</span>
-        </div>
-        <h3 class="cs-card-title">Te avisamos cada paso automáticamente</h3>
-        <ol class="cs-steps">
-          <li>
-            <span class="cs-step-num">1</span>
-            <div>
-              <strong>Bienvenida al instante:</strong> al confirmar tu compra recibís un WhatsApp automático con tu
-              <strong>número de pedido</strong>.
-            </div>
-          </li>
-          <li>
-            <span class="cs-step-num">2</span>
-            <div>
-              <strong>Código de seguimiento al despachar:</strong> cuando sale tu paquete te enviamos el
-              <strong>código o link de tracking</strong> (Correo Argentino a todo el país o PedidosYa Envíos en Ciudad de Córdoba).
-            </div>
-          </li>
-          <li>
-            <span class="cs-step-num">3</span>
-            <div>
-              <strong>Aviso en reparto:</strong> te notificamos cuando el paquete ya está cerca de tu domicilio.
-            </div>
-          </li>
-          <li>
-            <span class="cs-step-num">4</span>
-            <div>
-              <strong>Confirmación oficial de entrega:</strong> recibís el aviso final cuando <strong>la empresa de correo
-              nos confirma que recibiste el pedido</strong>.
-            </div>
-          </li>
-        </ol>
-        <p class="cs-card-note">
-          <i class="fa-solid fa-truck-fast me-1"></i>
-          La entrega por correo es <strong>dentro de los 7 días hábiles</strong> según el correo (en Ciudad de Córdoba,
-          entrega en el día por PedidosYa).
-        </p>
-      </div>
+      <p class="cs-paragraph">
+        Pagás directamente en el sitio oficial de <strong>Mercado Pago</strong> con tarjeta de crédito (hasta
+        <strong>3 cuotas sin interés</strong>), débito o dinero en cuenta. Si abonás con tu sesión iniciada en
+        Mercado Pago, contás con <strong>Compra Protegida oficial</strong>: si el pedido no llega o tiene algún
+        inconveniente, podés reclamar hasta <strong>28 días</strong> desde tu app y te devuelven el dinero.
+        También podés abonar por <strong>Transferencia Bancaria con 15% OFF</strong>.
+      </p>
 
-      <!-- Bloque 3: Respaldo directo desde Mi Cuenta -->
-      <div class="cs-trust-strip">
-        <i class="fa-solid fa-circle-check"></i>
-        <span>
-          Además, desde <a href="/mi-cuenta" class="cs-inline-link">Mi Cuenta</a> podés consultar el estado de tus
-          pedidos y reportar cualquier falla con fotos para que lo resolvamos rápido.
-        </span>
-      </div>
-    </div>
+      <p class="cs-paragraph">
+        Además, seguís todo tu envío paso a paso por <strong>WhatsApp</strong>: al confirmar la compra recibís tu
+        número de pedido; al despachar te enviamos el código o link de seguimiento; te avisamos cuando está en
+        reparto; y te confirmamos cuando <strong>la empresa de correo nos confirma que recibiste el pedido</strong>
+        (entrega dentro de los <strong>7 días hábiles</strong> según correo, o en el día en Ciudad de Córdoba).
+      </p>
 
-    <div class="cs-footer">
-      <button id="cs-ask-ai" type="button" class="cs-btn-secondary">
-        <i class="fa-regular fa-comments me-1"></i> Tengo una duda
-      </button>
-      <button id="cs-close-ok" type="button" class="cs-btn-primary">
-        Entendido, seguir comprando
-      </button>
+      <p class="cs-paragraph cs-paragraph-last">
+        Desde <a href="/mi-cuenta" class="cs-inline-link">Mi Cuenta</a> podés consultar tus pedidos en cualquier
+        momento o enviarnos fotos ante cualquier falla para resolverlo rápido.
+      </p>
+
+      <div class="cs-actions">
+        <button id="cs-close-ok" type="button" class="cs-btn-primary">
+          Entendido, seguir comprando
+        </button>
+        <button id="cs-ask-ai" type="button" class="cs-btn-link">
+          ¿Tenés alguna duda? Consultá con la asesora
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -258,234 +205,122 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
   .cs-dialog {
-    width: min(560px, 100%);
-    max-height: min(88vh, 760px);
+    width: min(520px, 100%);
+    max-height: min(90vh, 720px);
     background: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 24px 60px rgba(10, 12, 18, 0.32);
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(10, 12, 18, 0.36);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     animation: csPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .cs-header {
-    background: #141414;
-    color: #ffffff;
-    padding: 18px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .cs-header-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .cs-header-badge {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #10b981, #059669);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 19px;
+  .cs-hero {
+    position: relative;
+    width: 100%;
+    height: 176px;
     flex-shrink: 0;
+    background: #f2f2f2;
+    overflow: hidden;
   }
-  .cs-title {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 800;
-    color: #ffffff;
-    line-height: 1.2;
-  }
-  .cs-subtitle {
-    margin: 2px 0 0;
-    font-size: 12.5px;
-    color: rgba(255, 255, 255, 0.78);
-    line-height: 1.3;
+  .cs-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+    display: block;
   }
   .cs-close-btn {
-    width: 34px;
-    height: 34px;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
+    border: none;
+    background: rgba(255, 255, 255, 0.82);
+    color: #141414;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
+    font-size: 16px;
     cursor: pointer;
-    flex-shrink: 0;
-    transition: background 0.18s ease;
+    transition: background 0.18s ease, transform 0.18s ease;
   }
   .cs-close-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: #ffffff;
+    transform: scale(1.06);
   }
 
   .cs-body {
-    padding: 18px 20px;
+    padding: 30px 36px 28px;
     overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    background: #f8f9fb;
-  }
-  .cs-card {
     background: #ffffff;
-    border: 1px solid #e7e9ef;
-    border-radius: 12px;
-    padding: 15px 16px;
   }
-  .cs-card-mp {
-    border-color: #d6ecfa;
-    background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
-  }
-  .cs-card-head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-  .cs-pill {
-    display: inline-flex;
-    align-items: center;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-  }
-  .cs-pill-blue {
-    background: #e5f5fd;
-    color: #0077b6;
-  }
-  .cs-pill-green {
-    background: #e6f9f1;
-    color: #047857;
-  }
-  .cs-pill-wa {
-    background: #e7f9ee;
-    color: #15803d;
-  }
-  .cs-pill-neutral {
-    background: #f1f3f5;
-    color: #495057;
-  }
-  .cs-card-title {
-    margin: 0 0 6px;
-    font-size: 15px;
+  .cs-title {
+    margin: 0 0 18px;
+    font-size: 22px;
     font-weight: 800;
     color: #141414;
+    line-height: 1.22;
+    letter-spacing: -0.015em;
   }
-  .cs-card-text {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.55;
-    color: #3f444d;
+  .cs-paragraph {
+    margin: 0 0 15px;
+    font-size: 14.2px;
+    line-height: 1.65;
+    color: #5b6068;
   }
-  .cs-card-note {
-    margin: 10px 0 0;
-    padding-top: 9px;
-    border-top: 1px dashed #e3e6ed;
-    font-size: 12.2px;
-    line-height: 1.45;
-    color: #555b66;
+  .cs-paragraph strong {
+    color: #141414;
+    font-weight: 700;
   }
-
-  .cs-steps {
-    list-style: none;
-    margin: 8px 0 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .cs-steps li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 12.8px;
-    line-height: 1.45;
-    color: #3f444d;
-  }
-  .cs-step-num {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: #e7f9ee;
-    color: #15803d;
-    font-size: 11.5px;
-    font-weight: 800;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-
-  .cs-trust-strip {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    background: #fff4f8;
-    border: 1px solid #fbd2e2;
-    border-radius: 10px;
-    padding: 11px 13px;
-    font-size: 12.4px;
-    line-height: 1.45;
-    color: #4b2b39;
-  }
-  .cs-trust-strip i {
-    color: var(--rr-color-theme-primary, #E84B8A);
-    margin-top: 2px;
-    flex-shrink: 0;
+  .cs-paragraph-last {
+    margin-bottom: 24px;
   }
   .cs-inline-link {
-    color: var(--rr-color-theme-primary, #E84B8A);
+    color: #141414;
     font-weight: 700;
     text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .cs-inline-link:hover {
+    color: var(--rr-color-theme-primary, #E84B8A);
   }
 
-  .cs-footer {
-    padding: 13px 20px;
-    background: #ffffff;
-    border-top: 1px solid #e7e9ef;
+  .cs-actions {
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
-    flex-wrap: wrap;
   }
-  .cs-btn-secondary {
-    background: #f3f4f6;
-    color: #141414;
-    border: 1px solid #dde1e7;
+  .cs-btn-primary {
+    background: #141414;
+    color: #ffffff;
+    border: none;
     border-radius: 8px;
-    padding: 9px 14px;
-    font-size: 13px;
+    padding: 12px 20px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     transition: background 0.18s ease;
   }
-  .cs-btn-secondary:hover {
-    background: #e5e7eb;
-  }
-  .cs-btn-primary {
-    background: var(--rr-color-theme-primary, #E84B8A);
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    padding: 9px 18px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: opacity 0.18s ease;
-  }
   .cs-btn-primary:hover {
-    opacity: 0.92;
+    background: #2b2b2b;
+  }
+  .cs-btn-link {
+    background: transparent;
+    border: none;
+    color: #6b7280;
+    font-size: 12.8px;
+    font-weight: 600;
+    padding: 4px 8px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .cs-btn-link:hover {
+    color: #141414;
   }
 
   @media (max-width: 576px) {
@@ -506,23 +341,19 @@
     .cs-fab-sub {
       display: none;
     }
-    .cs-header {
-      padding: 14px 16px;
-    }
-    .cs-title {
-      font-size: 15.5px;
+    .cs-hero {
+      height: 136px;
     }
     .cs-body {
-      padding: 14px 15px;
+      padding: 22px 22px 22px;
     }
-    .cs-footer {
-      padding: 12px 15px;
-      justify-content: stretch;
+    .cs-title {
+      font-size: 18.5px;
+      margin-bottom: 14px;
     }
-    .cs-btn-secondary,
-    .cs-btn-primary {
-      flex: 1 1 auto;
-      text-align: center;
+    .cs-paragraph {
+      font-size: 13.5px;
+      line-height: 1.58;
     }
   }
 </style>
